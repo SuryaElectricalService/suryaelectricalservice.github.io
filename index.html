@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your Business Name | Electrician</title>
+<meta name="description" content="Professional electrician services. Book a slot online.">
+<meta name="theme-color" content="#f5a800">
+<style>
+:root{
+  --bg:#f8f9fb;--card:#ffffff;--text:#0f172a;--muted:#5b6475;--line:#e5e8ee;
+  --accent:#f5a800;--accent-ink:#1a1400;--shadow:0 6px 24px rgba(15,23,42,.08);
+  --hero:linear-gradient(135deg,#fff8e6 0%,#f8f9fb 60%);
+}
+[data-theme="dark"]{
+  --bg:#0b1220;--card:#131c2e;--text:#e8ecf3;--muted:#9aa5b8;--line:#22304a;
+  --accent:#ffbf1f;--accent-ink:#1a1400;--shadow:0 6px 24px rgba(0,0,0,.4);
+  --hero:linear-gradient(135deg,#14213a 0%,#0b1220 60%);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.6;transition:background .25s,color .25s}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1100px;margin:0 auto;padding:0 20px}
+section{padding:64px 0}
+main{transition:opacity .3s}
+body.loading main{opacity:0}
+h2{font-size:clamp(1.6rem,4vw,2.1rem);margin-bottom:8px;letter-spacing:-.02em}
+.sub{color:var(--muted);margin-bottom:32px;max-width:560px}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:12px 22px;border-radius:12px;font-weight:600;border:0;cursor:pointer;font-size:1rem;font-family:inherit;transition:transform .15s,box-shadow .15s}
+.btn:hover{transform:translateY(-2px)}
+.btn-primary{background:var(--accent);color:var(--accent-ink);box-shadow:0 6px 18px rgba(245,168,0,.35)}
+.btn-ghost{background:transparent;border:1.5px solid var(--line);color:var(--text)}
+.btn-wa{background:#25d366;color:#fff}
+/* header */
+header{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;height:64px}
+.logo{font-weight:800;font-size:1.15rem;display:flex;align-items:center;gap:8px}
+.logo i{display:grid;place-items:center;width:32px;height:32px;border-radius:9px;background:var(--accent);color:var(--accent-ink);font-style:normal}
+nav ul{display:flex;gap:26px;list-style:none;align-items:center}
+nav a.l{color:var(--muted);font-weight:500}
+nav a.l:hover{color:var(--text)}
+.icon-btn{width:40px;height:40px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--text);cursor:pointer;font-size:1.1rem}
+#menuBtn{display:none}
+@media(max-width:760px){
+  #menuBtn{display:block}
+  nav ul{display:none;position:absolute;left:0;right:0;top:64px;background:var(--bg);flex-direction:column;padding:18px 20px;gap:16px;border-bottom:1px solid var(--line)}
+  nav ul.open{display:flex}
+}
+/* hero */
+.hero{background:var(--hero);padding:72px 0 56px}
+.hero .wrap{display:grid;grid-template-columns:1.2fr .8fr;gap:40px;align-items:center}
+.badge{display:inline-block;padding:6px 14px;border-radius:99px;background:color-mix(in srgb,var(--accent) 18%,transparent);font-size:.85rem;font-weight:600;margin-bottom:18px}
+.hero h1{font-size:clamp(2rem,6vw,3.4rem);line-height:1.1;letter-spacing:-.03em;margin-bottom:16px}
+.hero p{color:var(--muted);font-size:1.1rem;margin-bottom:26px;max-width:520px}
+.cta{display:flex;gap:12px;flex-wrap:wrap}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;box-shadow:var(--shadow)}
+.stat b{display:block;font-size:2rem;color:var(--accent)}
+.stat span{color:var(--muted);font-size:.9rem}
+@media(max-width:760px){.hero .wrap{grid-template-columns:1fr}.hero{padding:44px 0 36px}}
+/* cards */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px;box-shadow:var(--shadow);transition:transform .2s}
+.card:hover{transform:translateY(-4px)}
+.ic{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;background:color-mix(in srgb,var(--accent) 20%,transparent);font-size:1.4rem;margin-bottom:14px}
+.card h3{font-size:1.1rem;margin-bottom:6px}
+.card p{color:var(--muted);font-size:.95rem}
+.price{display:inline-block;margin-top:12px;font-weight:700;color:var(--accent)}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+.gal figure{border-radius:14px;overflow:hidden;border:1px solid var(--line);background:var(--card)}
+.gal img{width:100%;height:180px;object-fit:cover;display:block}
+.gal figcaption{padding:10px 14px;font-size:.9rem;color:var(--muted)}
+.stars{color:var(--accent);letter-spacing:2px;margin-bottom:8px}
+.who{margin-top:12px;font-weight:600;font-size:.95rem}
+/* booking */
+.book{display:grid;grid-template-columns:1fr 1fr;gap:32px;align-items:start}
+@media(max-width:760px){.book{grid-template-columns:1fr}}
+form{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:26px;box-shadow:var(--shadow)}
+label{display:block;font-weight:600;font-size:.9rem;margin:14px 0 6px}
+label:first-child{margin-top:0}
+input,select,textarea{width:100%;padding:12px 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--text);font:inherit}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);border-color:transparent}
+textarea{resize:vertical;min-height:80px}
+form .btn{width:100%;justify-content:center;margin-top:20px}
+.msg{margin-top:14px;padding:12px 14px;border-radius:10px;font-size:.95rem;display:none}
+.msg.err{display:block;background:#fee2e2;color:#991b1b}
+.ok-box{display:none;text-align:center;padding:10px 0}
+.ok-box h3{margin:10px 0}
+.ok-box p{color:var(--muted);margin-bottom:16px}
+.info li{list-style:none;display:flex;gap:12px;margin-bottom:16px;color:var(--muted)}
+.info b{color:var(--text)}
+footer{border-top:1px solid var(--line);padding:28px 0;text-align:center;color:var(--muted);font-size:.9rem}
+/* floating buttons */
+.fab{position:fixed;right:18px;z-index:60;width:52px;height:52px;border-radius:50%;border:0;cursor:pointer;display:grid;place-items:center;font-size:1.4rem;box-shadow:0 8px 22px rgba(0,0,0,.25)}
+#wa{bottom:20px;background:#25d366;color:#fff}
+#top{bottom:84px;background:var(--accent);color:var(--accent-ink);font-weight:800;opacity:0;pointer-events:none;transform:translateY(10px);transition:opacity .25s,transform .25s}
+#top.show{opacity:1;pointer-events:auto;transform:none}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap nav">
+    <a href="#home" class="logo"><i>&#9889;</i><span id="bizName"></span></a>
+    <nav>
+      <ul id="menu">
+        <li><a class="l" href="#services">Services</a></li>
+        <li><a class="l" href="#work" id="navWork">Our Work</a></li>
+        <li><a class="l" href="#reviews" id="navReviews">Reviews</a></li>
+        <li><a class="l" href="#contact">Contact</a></li>
+        <li><a class="btn btn-primary" href="#book" style="padding:9px 18px">Book Now</a></li>
+      </ul>
+    </nav>
+    <div style="display:flex;gap:8px">
+      <button class="icon-btn" id="themeBtn" aria-label="Toggle theme">&#9790;</button>
+      <button class="icon-btn" id="menuBtn" aria-label="Menu">&#9776;</button>
+    </div>
+  </div>
+</header>
+
+<main id="home">
+  <div class="hero">
+    <div class="wrap">
+      <div>
+        <span class="badge">&#9889; Licensed &amp; Trusted Electrician</span>
+        <h1 id="heroTitle">Safe, reliable electrical work</h1>
+        <p id="tagline">Safe, reliable electrical work for your home and shop</p>
+        <div class="cta">
+          <a href="#book" class="btn btn-primary">Book a Slot</a>
+          <a id="callBtn" href="#" class="btn btn-ghost">Call Now</a>
+        </div>
+      </div>
+      <div class="stats">
+        <div class="stat"><b id="statExp">10+</b><span>Years experience</span></div>
+        <div class="stat"><b id="statJobs">500+</b><span>Jobs completed</span></div>
+        <div class="stat"><b>24h</b><span>Quick response</span></div>
+        <div class="stat"><b>100%</b><span>Safety first</span></div>
+      </div>
+    </div>
+  </div>
+
+  <section id="services">
+    <div class="wrap">
+      <h2>Our Services</h2>
+      <p class="sub">From a single fan to a full building, done neatly and safely.</p>
+      <div class="grid" id="serviceGrid"></div>
+    </div>
+  </section>
+
+  <section id="work" style="background:color-mix(in srgb,var(--card) 50%,var(--bg))">
+    <div class="wrap">
+      <h2>Our Work</h2>
+      <p class="sub">A few recent jobs.</p>
+      <div class="gal" id="gallery"></div>
+    </div>
+  </section>
+
+  <section id="reviews">
+    <div class="wrap">
+      <h2>What Customers Say</h2>
+      <p class="sub">Real feedback from real customers.</p>
+      <div class="grid" id="reviewGrid"></div>
+    </div>
+  </section>
+
+  <section id="book" style="background:color-mix(in srgb,var(--card) 50%,var(--bg))">
+    <div class="wrap book">
+      <div>
+        <h2>Book a Slot</h2>
+        <p class="sub">Pick a service and a time. We will confirm your booking on WhatsApp or by call.</p>
+        <ul class="info" id="contact">
+          <li>&#128222;<div><b>Phone</b><br><span id="infoPhone">-</span></div></li>
+          <li>&#128205;<div><b>Address</b><br><span id="infoAddr">-</span></div></li>
+          <li>&#128339;<div><b>Working hours</b><br><span id="infoHours">-</span></div></li>
+        </ul>
+      </div>
+      <div>
+        <form id="bookForm" novalidate>
+          <label for="fName">Your name</label>
+          <input id="fName" required maxlength="80" autocomplete="name">
+          <label for="fPhone">Mobile number</label>
+          <input id="fPhone" type="tel" inputmode="numeric" required autocomplete="tel" placeholder="10-digit mobile">
+          <label for="fService">Service</label>
+          <select id="fService"></select>
+          <label for="fSlot">Preferred slot</label>
+          <select id="fSlot"></select>
+          <label for="fAddr">Address</label>
+          <input id="fAddr" maxlength="200" autocomplete="street-address">
+          <label for="fNotes">Details (optional)</label>
+          <textarea id="fNotes" maxlength="300" placeholder="Tell us about the problem"></textarea>
+          <input id="fWeb" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
+          <button class="btn btn-primary" id="submitBtn" type="submit">Confirm Booking Request</button>
+          <div class="msg" id="msg"></div>
+        </form>
+        <div class="ok-box" id="okBox"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer><div class="wrap">&copy; <span id="year"></span> <span id="footName"></span>. All rights reserved.</div></footer>
+
+<a class="fab" id="wa" href="#" target="_blank" rel="noopener" aria-label="WhatsApp">&#128172;</a>
+<button class="fab" id="top" aria-label="Scroll to top">&#8593;</button>
+
+<script>
+/* ===== CONFIG: paste your Apps Script web app URL here ===== */
+const API_URL = '';
+
+/* Placeholder content, used until API_URL is set or if it fails to load */
+const DEFAULTS = {
+  settings:{businessName:'Your Business Name',tagline:'Safe, reliable electrical work for your home and shop',phone:'9999999999',whatsapp:'919999999999',address:'Your Area, Your City',hours:'Mon-Sat, 9 AM - 7 PM',experience:'10',jobsDone:'500'},
+  services:[
+    {Name:'House Wiring',Description:'New and rewiring with quality cables and fittings',Price:'On quote',Icon:'wiring'},
+    {Name:'Fan & Light Fitting',Description:'Installation and repair of fans, lights, chandeliers',Price:'From Rs 150',Icon:'light'},
+    {Name:'MCB / DB Work',Description:'Distribution board, MCB, earthing and safety checks',Price:'From Rs 300',Icon:'board'},
+    {Name:'Inverter & Stabilizer',Description:'Installation, connection and fault repair',Price:'From Rs 400',Icon:'power'},
+    {Name:'CCTV & Doorbell',Description:'Camera, doorbell and intercom setup',Price:'From Rs 500',Icon:'camera'},
+    {Name:'Fault Finding',Description:'Short circuit, tripping, power-cut and shock issues',Price:'From Rs 200',Icon:'bolt'}],
+  reviews:[
+    {Name:'Customer Name',Text:'Sample review: on time, neat work and fair price.',Rating:5},
+    {Name:'Another Customer',Text:'Sample review: fixed our tripping problem the same day.',Rating:5}],
+  gallery:[],
+  slots:[]
+};
+const ICONS={wiring:'\u{1F50C}',light:'\u{1F4A1}',board:'\u{1F9F0}',power:'\u{1F50B}',camera:'\u{1F4F7}',bolt:'\u26A1'};
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let DATA = DEFAULTS, WA = DEFAULTS.settings.whatsapp;
+
+/* ---------- Theme ---------- */
+function setTheme(t){
+  document.documentElement.setAttribute('data-theme',t);
+  $('themeBtn').innerHTML = t==='dark' ? '&#9728;' : '&#9790;';
+  try{localStorage.setItem('theme',t)}catch(e){}
+}
+(function(){
+  let t=null; try{t=localStorage.getItem('theme')}catch(e){}
+  setTheme(t || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark':'light'));
+})();
+$('themeBtn').onclick=()=>setTheme(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark');
+
+/* ---------- Menu + scroll to top ---------- */
+$('menuBtn').onclick=()=>$('menu').classList.toggle('open');
+$('menu').addEventListener('click',e=>{if(e.target.tagName==='A')$('menu').classList.remove('open')});
+const topBtn=$('top');
+addEventListener('scroll',()=>topBtn.classList.toggle('show',scrollY>400),{passive:true});
+topBtn.onclick=()=>scrollTo({top:0,behavior:'smooth'});
+$('year').textContent=new Date().getFullYear();
+
+/* ---------- Render ---------- */
+function fmtDay(s){
+  const d=new Date(s+'T00:00:00');
+  return isNaN(d)?s:d.toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short'});
+}
+function slotLabel(s){return fmtDay(s.date)+' \u00B7 '+s.time+' ('+s.left+' left)';}
+function render(){
+  const s=DATA.settings||{};
+  const name=s.businessName||'Your Business Name';
+  document.title=name+' | Electrician';
+  $('bizName').textContent=name; $('footName').textContent=name;
+  $('tagline').textContent=s.tagline||''; $('heroTitle').textContent=name;
+  $('statExp').textContent=(s.experience||'10')+'+'; $('statJobs').textContent=(s.jobsDone||'500')+'+';
+  const ph=String(s.phone||'').replace(/\D/g,'');
+  $('callBtn').href='tel:'+ph; $('infoPhone').textContent=s.phone||'-';
+  $('infoAddr').textContent=s.address||'-'; $('infoHours').textContent=s.hours||'-';
+  WA=String(s.whatsapp||'').replace(/\D/g,'');
+  $('wa').href='https://wa.me/'+WA;
+
+  $('serviceGrid').innerHTML=(DATA.services||[]).map(v=>
+    '<div class="card"><div class="ic">'+(ICONS[v.Icon]||ICONS.bolt)+'</div><h3>'+esc(v.Name)+'</h3><p>'+esc(v.Description)+'</p>'+(v.Price?'<span class="price">'+esc(v.Price)+'</span>':'')+'</div>').join('');
+  $('fService').innerHTML=(DATA.services||[]).map(v=>'<option>'+esc(v.Name)+'</option>').join('');
+
+  const g=(DATA.gallery||[]).filter(x=>/^(https:\/\/|images\/)/.test(x.ImageURL));
+  $('gallery').innerHTML=g.map(x=>'<figure><img loading="lazy" onerror="this.parentNode.remove()" src="'+esc(x.ImageURL)+'" alt="'+esc(x.Caption)+'"><figcaption>'+esc(x.Caption)+'</figcaption></figure>').join('');
+  $('work').style.display=g.length?'':'none'; $('navWork').parentNode.style.display=g.length?'':'none';
+
+  const r=DATA.reviews||[];
+  $('reviewGrid').innerHTML=r.map(x=>'<div class="card"><div class="stars">'+'\u2605'.repeat(Math.min(5,Number(x.Rating)||5))+'</div><p>'+esc(x.Text)+'</p><div class="who">'+esc(x.Name)+'</div></div>').join('');
+  $('reviews').style.display=r.length?'':'none'; $('navReviews').parentNode.style.display=r.length?'':'none';
+
+  const sl=DATA.slots||[];
+  $('fSlot').innerHTML=sl.length
+    ? '<option value="" disabled selected>Select a slot</option>'+
+      sl.map(x=>'<option value="'+x.row+'" data-d="'+esc(x.date)+'" data-t="'+esc(x.time)+'">'+esc(slotLabel(x))+'</option>').join('')+
+      '<option value="none">No preferred slot - call me</option>'
+    : '<option value="">No slots open - send as enquiry</option>';
+}
+
+async function load(){
+  if(!API_URL){render();return;}
+  let c=null; try{c=JSON.parse(localStorage.getItem('siteData')||'null')}catch(e){}
+  if(c&&c.ok){DATA=c;render();} else document.body.classList.add('loading');
+  try{
+    const ctl=new AbortController(), to=setTimeout(()=>ctl.abort(),8000);
+    const r=await fetch(API_URL+'?action=public',{signal:ctl.signal});
+    clearTimeout(to);
+    const j=await r.json();
+    if(j.ok){DATA=j;render();try{localStorage.setItem('siteData',JSON.stringify(j))}catch(e){}}
+    else if(!c)render();
+  }catch(e){ if(!c)render(); }
+  document.body.classList.remove('loading');
+}
+
+/* ---------- Booking ---------- */
+$('bookForm').addEventListener('submit',async ev=>{
+  ev.preventDefault();
+  const msg=$('msg'),btn=$('submitBtn'); msg.className='msg';
+  if($('fWeb').value) return; // spam trap
+  const name=$('fName').value.trim();
+  let phone=$('fPhone').value.replace(/\D/g,'');
+  if(phone.length===12&&phone.startsWith('91'))phone=phone.slice(2); else if(phone.length===11&&phone[0]==='0')phone=phone.slice(1);
+  if(!name||!/^[6-9]\d{9}$/.test(phone)){msg.textContent='Please enter your name and a valid 10-digit mobile number.';msg.className='msg err';return;}
+  const sv=$('fSlot').value;
+  if((DATA.slots||[]).length&&!sv){msg.textContent='Please select a slot, or choose "No preferred slot".';msg.className='msg err';return;}
+  const opt=$('fSlot').selectedOptions[0];
+  const body={action:'book',name,phone,service:$('fService').value,address:$('fAddr').value.trim(),notes:$('fNotes').value.trim(),slotRow:sv==='none'?'':sv};
+  btn.disabled=true; btn.textContent='Sending...';
+  let res={ok:true,id:'DEMO',date:opt&&opt.dataset.d||'',time:opt&&opt.dataset.t||''};
+  if(API_URL){
+    try{
+      const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)});
+      res=await r.json();
+    }catch(e){res={ok:false,error:'Could not reach the server. Please call us or try again.'};}
+  }
+  btn.disabled=false; btn.textContent='Confirm Booking Request';
+  if(!res.ok){msg.textContent=res.error||'Something went wrong.';msg.className='msg err';return;}
+  const when=res.date?fmtDay(res.date)+', '+res.time:'No slot selected (enquiry)';
+  const text='Hi, I am '+name+'. Booking '+res.id+'\nService: '+body.service+'\nSlot: '+when+'\nAddress: '+body.address+'\nPhone: '+phone+(body.notes?'\nNotes: '+body.notes:'');
+  $('bookForm').style.display='none';
+  const box=$('okBox'); box.style.display='block';
+  box.innerHTML='<div style="font-size:2.6rem">&#9989;</div><h3>Request received</h3><p>Booking ID <b>'+esc(res.id)+'</b>. We will confirm shortly. Send the details on WhatsApp to get a faster reply.</p>'+
+    '<a class="btn btn-wa" target="_blank" rel="noopener" href="https://wa.me/'+WA+'?text='+encodeURIComponent(text)+'">Send on WhatsApp</a>'+
+    '<p style="margin-top:16px"><a href="#book" onclick="location.reload()" style="text-decoration:underline">Make another booking</a></p>';
+});
+
+load();
+</script>
+</body>
+</html>
