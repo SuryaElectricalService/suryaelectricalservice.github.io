@@ -1,6 +1,6 @@
 name: Build APK
 
-# index.html holds both the website and the admin app. The APK is only rebuilt when the ADMIN part
+
 # of index.html changes (or when app/ or this file changes), so website edits never make a new release.
 on:
   push:
