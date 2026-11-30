@@ -7,6 +7,7 @@ on:
     branches: [main]
     paths:
       - 'index.html'
+      - 'config.js'
       - 'app/**'
       - '.github/workflows/build-apk.yml'
   workflow_dispatch:
@@ -28,7 +29,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           # fingerprint = admin part of index.html + icon + signing key + this workflow
-          H=$( (sed -n '/ADMIN-START/,/ADMIN-END/p' index.html; cat app/icon.png app/debug.keystore .github/workflows/build-apk.yml) | sha256sum | cut -d' ' -f1)
+          H=$( (sed -n '/ADMIN-START/,/ADMIN-END/p' index.html; cat config.js app/icon.png app/debug.keystore .github/workflows/build-apk.yml) | sha256sum | cut -d' ' -f1)
           echo "hash=$H" >> "$GITHUB_OUTPUT"
           LAST=$(gh release view --json body -q .body 2>/dev/null || true)
           if [ "${{ github.event_name }}" != "workflow_dispatch" ] && echo "$LAST" | grep -q "$H"; then
@@ -57,6 +58,7 @@ jobs:
       - name: Prepare web files (inject build number and repo)
         run: |
           mkdir -p www
+          cp config.js www/config.js
           sed -e "s/__BUILD__/${{ github.run_number }}/" -e "s#__REPO__#${{ github.repository }}#" index.html > www/index.html
 
       - name: Create Android project
