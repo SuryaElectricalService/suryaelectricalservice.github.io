@@ -355,7 +355,7 @@ const REPO = '__REPO__';
 const $ = id => document.getElementById(id);
 const esc = s => String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ls = {get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
-let API = ls.get('api', ''), CR = ls.get('cr', null);   // the /exec link is typed into the app, never stored in code
+let API = ls.get('api', '') || window.SITE_API || '', CR = ls.get('cr', null);   // the /exec link is typed into the app, never stored in code
 let S = {bookings:[],slots:[],settings:{},services:[],reviews:[],gallery:[],isDefault:false,loaded:false,update:null,busy:false};
 let ui = {tab:'home',sub:'',filter:'New',q:'',rows:[],est:{name:'',phone:'',gst:0,notes:'',items:[{d:'',q:1,r:''}]}};
 const ICONS = ['wiring','light','board','power','camera','bolt'];
@@ -485,8 +485,8 @@ function loginView(){
   (API?'':'<label>Server link (the /exec link from Google Apps Script)</label><input id="lUrl" placeholder="https://script.google.com/macros/s/.../exec" autocapitalize="off">')+
   '<label>Username</label><input id="lUser" autocapitalize="off" autocomplete="username" value="'+esc(ls.get('lastUser',''))+'">'+
   '<label>Password</label><input id="lPass" type="password" autocomplete="current-password">'+
+  '<p class="muted" style="margin-top:10px;text-align:right;font-weight:600" data-a="togglePw" id="lShow">Show password</p>'+
   '<button class="btn pri full" style="margin-top:18px" data-a="login" id="lBtn">Sign in</button>'+
-  (API?'<p class="muted" style="margin-top:14px;text-align:center" data-a="changeUrl">Change server URL</p>':'')+
   '<p class="muted" style="margin-top:20px;text-align:center">First time? Username <b>admin</b>, password <b>admin123</b></p></div>';
 }
 async function doLogin(){
@@ -681,6 +681,7 @@ function goSub(s){history.pushState({s},'');ui.sub=s;
 window.addEventListener('popstate',()=>{ui.sub='';render();});
 const A={
   login:doLogin,
+  togglePw(){const i=$('lPass'),b=$('lShow');if(!i)return;const h=i.type==='password';i.type=h?'text':'password';b.textContent=h?'Hide password':'Show password';},
   changeUrl(){API='';ls.del('api');render();},
   changeUrl2(){const v=prompt('Web app URL',API);if(v&&/^https:\/\/script\.google\.com\/.+/.test(v.trim())){API=v.trim();ls.set('api',API);toast('Saved');refresh();}},
   logout(){if(confirm('Sign out?'))logout();},
