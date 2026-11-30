@@ -1,0 +1,106 @@
+name: Build APK
+
+# index.html holds both the website and the admin app. The APK is only rebuilt when the ADMIN part
+# of index.html changes (or when app/ or this file changes), so website edits never make a new release.
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'app/**'
+      - '.github/workflows/build-apk.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    outputs:
+      skip: ${{ steps.chk.outputs.skip }}
+      hash: ${{ steps.chk.outputs.hash }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Did the admin app change?
+        id: chk
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # fingerprint = admin part of index.html + icon + signing key + this workflow
+          H=$( (sed -n '/ADMIN-START/,/ADMIN-END/p' index.html; cat app/icon.png app/debug.keystore .github/workflows/build-apk.yml) | sha256sum | cut -d' ' -f1)
+          echo "hash=$H" >> "$GITHUB_OUTPUT"
+          LAST=$(gh release view --json body -q .body 2>/dev/null || true)
+          if [ "${{ github.event_name }}" != "workflow_dispatch" ] && echo "$LAST" | grep -q "$H"; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            echo "Admin app unchanged: no new APK needed."
+          else
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  build:
+    needs: check
+    if: needs.check.outputs.skip != 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Prepare web files (inject build number and repo)
+        run: |
+          mkdir -p www
+          sed -e "s/__BUILD__/${{ github.run_number }}/" -e "s#__REPO__#${{ github.repository }}#" index.html > www/index.html
+
+      - name: Create Android project
+        run: |
+          npm init -y
+          npm i @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/local-notifications@6 @capacitor/assets@3
+          npx cap init "Electrician Admin" com.electrician.admin --web-dir www
+          npx cap add android
+          npx cap sync android
+
+      - name: Launcher icon
+        if: hashFiles('app/icon.png') != ''
+        continue-on-error: true
+        run: |
+          mkdir -p assets
+          cp app/icon.png assets/icon-only.png
+          cp app/icon.png assets/icon-foreground.png
+          npx capacitor-assets generate --android --iconBackgroundColor '#f5a800' --iconBackgroundColorDark '#f5a800'
+
+      - name: Version and permissions (notifications, camera for work photos)
+        run: |
+          sed -i "s/versionCode 1/versionCode ${{ github.run_number }}/; s/versionName \"1.0\"/versionName \"${{ github.run_number }}\"/" android/app/build.gradle
+          sed -i 's#<application#<uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\n    <uses-permission android:name="android.permission.CAMERA" />\n    <uses-feature android:name="android.hardware.camera" android:required="false" />\n    <application#' android/app/src/main/AndroidManifest.xml
+
+      - name: Use the same signing key every build (so updates install over the old app)
+        run: |
+          mkdir -p ~/.android
+          cp app/debug.keystore ~/.android/debug.keystore
+
+      - name: Build APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp android/app/build/outputs/apk/debug/app-debug.apk ElectricianAdmin.apk
+          printf 'Admin app build %s\n\nadmin-fingerprint: %s\n' "${{ github.run_number }}" "${{ needs.check.outputs.hash }}" > notes.txt
+          gh release create "v${{ github.run_number }}" ElectricianAdmin.apk --title "Build ${{ github.run_number }}" --notes-file notes.txt
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ElectricianAdmin
+          path: ElectricianAdmin.apk
