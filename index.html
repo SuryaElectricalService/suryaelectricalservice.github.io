@@ -156,6 +156,16 @@ footer{border-top:1px solid var(--line);padding:28px 0;text-align:center;color:v
 #wa{bottom:20px;background:#25d366;color:#fff}
 .ic-wa{width:1.2em;height:1.2em;fill:currentColor;vertical-align:-.25em;margin-right:6px;flex:none}
 #wa .ic-wa{width:30px;height:30px;margin:0}
+#slides{padding:14px 0 0}
+.slides{position:relative;display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:0 16px;-webkit-overflow-scrolling:touch}
+.slides::-webkit-scrollbar{display:none}
+.slides figure{position:relative;flex:0 0 min(86%,540px);height:220px;margin:0;border-radius:var(--r);overflow:hidden;scroll-snap-align:center;background:var(--line);cursor:zoom-in}
+.slides img{width:100%;height:100%;object-fit:cover;display:block}
+.slides figcaption{position:absolute;left:0;right:0;bottom:0;padding:22px 12px 9px;color:#fff;font-size:.85rem;background:linear-gradient(transparent,rgba(0,0,0,.6))}
+@media(min-width:800px){.slides figure{height:320px}}
+.rvStars{display:flex;gap:2px}
+.rvStars button{background:none;border:0;font-size:2.1rem;line-height:1;color:var(--line);cursor:pointer;padding:2px}
+.rvStars button.on{color:var(--accent)}
 .acw{position:relative}
 .asug{position:absolute;left:0;right:0;top:100%;z-index:30;margin-top:4px;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 28px rgba(0,0,0,.2);overflow:hidden}
 .asug button{display:block;width:100%;text-align:left;padding:11px 14px;background:none;border:0;border-bottom:1px solid var(--line);cursor:pointer;font-size:.92rem}
@@ -194,6 +204,7 @@ footer{border-top:1px solid var(--line);padding:28px 0;text-align:center;color:v
 </header>
 
 <main id="home">
+  <section id="slides" style="display:none"><div class="slides" id="slideTrack"></div></section>
   <div class="hero">
     <div class="wrap">
       <div>
@@ -236,6 +247,18 @@ footer{border-top:1px solid var(--line);padding:28px 0;text-align:center;color:v
       <h2>What Customers Say<span class="hi">ग्राहकों की राय</span></h2>
       <p class="sub">Real feedback from real customers.</p>
       <div class="grid" id="reviewGrid"></div>
+      <div style="text-align:center;margin-top:22px"><button class="btn btn-primary" id="rvOpen" type="button">&#9998; Write a review</button></div>
+      <form id="rvForm" novalidate style="display:none;max-width:520px;margin:18px auto 0">
+        <label for="rvName">Your name</label>
+        <input id="rvName" maxlength="60" autocomplete="name">
+        <label>Your rating</label>
+        <div class="rvStars" id="rvStars"></div>
+        <label for="rvText">Your review</label>
+        <textarea id="rvText" maxlength="400" placeholder="How was our work?"></textarea>
+        <input id="rvWeb" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
+        <button class="btn btn-primary" id="rvSend" type="submit" style="margin-top:12px">Submit review</button>
+        <div class="msg" id="rvMsg"></div>
+      </form>
     </div>
   </section>
 
@@ -372,10 +395,11 @@ const esc = s => String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&
 const ls = {get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 let API = ls.get('api', '') || window.SITE_API || '', CR = ls.get('cr', null);   // the /exec link is typed into the app, never stored in code
 let S = {bookings:[],slots:[],settings:{},services:[],reviews:[],gallery:[],isDefault:false,loaded:false,update:null,busy:false};
+if(BUILD){const u=ls.get('updInfo',null);if(u&&u.n>BUILD)S.update=u;}   // remembered, so the banner shows even without internet
 let ui = {tab:'home',sub:'',filter:'New',q:'',rows:[],est:{name:'',phone:'',gst:0,notes:'',items:[{d:'',q:1,r:''}]}};
 /* fingerprint / phone-lock to open the app (plugin: capacitor-native-biometric) */
 const NB=()=>window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.NativeBiometric;
-let LOCKED=false, bioBusy=false, hiddenAt=0;
+let LOCKED=false, bioBusy=false, hiddenAt=0, lastBack=0, dirty=false;
 async function bioAsk(){
   const n=NB(); if(!n) return true;
   bioBusy=true;
@@ -387,7 +411,7 @@ async function unlock(){ if(await bioAsk()){LOCKED=false;render();refresh();star
 function lockView(){return '<div class="login"><div class="logo">🔒</div><h1>Locked</h1><p class="muted">Use your fingerprint to open the app</p><button class="btn pri full" style="margin-top:18px" data-a="unlock">Unlock</button></div>';}
 const ICONS = ['wiring','light','board','power','camera','bolt'];
 const LISTS = {
-  services:{sheet:'Services',title:'Services',cols:[['Name','Service name'],['Description','Short description'],['Price','Price, e.g. From Rs 150'],['Icon','',ICONS]]},
+  services:{sheet:'Services',title:'Services',cols:[['Name','Service name'],['Description','Short description'],['Price','Price, e.g. From Rs 150'],['Icon','',ICONS],['Status','',['Showing','Hidden']]]},
   reviews:{sheet:'Reviews',title:'Reviews',cols:[['Name','Customer name'],['Text','Review text'],['Rating','Stars 1-5']]},
   gallery:{sheet:'Gallery',title:'Work photos',cols:[['ImageURL','Photo link'],['Caption','Caption']]}
 };
@@ -495,15 +519,53 @@ async function refresh(silent,poll){
 async function checkUpdate(manual){
   if(!BUILD||REPO.indexOf('__')>=0){ if(manual) toast('Update check works in the installed app'); return; }
   try{
-    const r = await fetch('https://api.github.com/repos/'+REPO+'/releases/latest');
+    const r = await fetch('https://api.github.com/repos/'+REPO+'/releases/latest',{cache:'no-store'});
     if(!r.ok) throw 0;
     const j = await r.json(), n = parseInt(String(j.tag_name).replace(/\D/g,''))||0;
     const a = (j.assets||[]).find(x=>/\.apk$/.test(x.name));
-    S.update = (n>BUILD&&a)?{n,url:a.browser_download_url}:null;
+    S.update = (n>BUILD&&a)?{n,url:a.browser_download_url}:null; ls.set('updInfo',S.update);
     ls.set('lastUpd',Date.now());
     if(manual) toast(S.update?'Update available: build '+n:'You have the latest version');
   }catch(e){ if(manual) toast('Could not check for updates',true); }
   render();
+}
+
+/* ---------- in-app update download (Android DownloadManager: keeps going when the app is minimised or closed) ---------- */
+const UP=()=>window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.ApkUpdater;
+let dl={state:'none',name:'',done:0,total:0}, dlT=null;
+function updName(){return S.update?'ElectricianAdmin-'+S.update.n+'.apk':'';}
+function updBar(){
+  if(!S.update) return '';
+  const st=(dl.name===updName())?dl.state:'none';
+  let msg,btn='';
+  if(st==='done'){msg='Update (build '+S.update.n+') is downloaded. Tap Install.';btn='<button class="btn pri" data-a="doInstall">Install</button>';}
+  else if(st==='running'||st==='paused'){const pc=dl.total>0?Math.round(dl.done*100/dl.total):0;msg='Downloading update... '+pc+'%'+(st==='paused'?' (waiting for network)':'')+'. You can minimise the app.';}
+  else{msg='Update available (build '+S.update.n+')';btn='<button class="btn" data-a="doUpdate">'+(st==='failed'?'Retry download':'Download')+'</button>';}
+  return '<div class="banner" id="updBar"><span>'+msg+'</span>'+btn+'</div>';
+}
+function updPaint(){const el=$('updBar');if(el&&S.update){const t=document.createElement('div');t.innerHTML=updBar();el.replaceWith(t.firstChild);}}
+async function dlPoll(){
+  const u=UP(); if(!u) return;
+  try{dl=await u.status();}catch(e){return;}
+  updPaint();
+  const active=dl.state==='running'||dl.state==='paused';
+  if(active&&!dlT) dlT=setInterval(dlPoll,1200);
+  if(!active&&dlT){clearInterval(dlT);dlT=null;}
+}
+async function doUpdate(){
+  if(!S.update) return;
+  const u=UP(); if(!u){ext(S.update.url);return;}
+  if(dl.name===updName()&&dl.state==='done'){doInstall();return;}
+  try{
+    await u.start({url:S.update.url,name:updName()});
+    toast('Downloading in the background. You can minimise the app.');
+    dl={state:'running',name:updName(),done:0,total:0}; updPaint(); dlPoll();
+  }catch(e){toast(e.message||'Could not start the download',true);}
+}
+async function doInstall(){
+  const u=UP(); if(!u) return;
+  try{const r=await u.install(); if(r&&r.needsPermission) toast('Allow "Install unknown apps" for this app, then come back and tap Install again',true);}
+  catch(e){toast(e.message||'Could not open the installer',true);}
 }
 
 /* ---------- login ---------- */
@@ -541,7 +603,7 @@ function stopPolling(){clearInterval(pollT);pollT=null;}
 document.addEventListener('visibilitychange',()=>{
   if(document.hidden){ if(!bioBusy) hiddenAt=Date.now(); return; }
   if(CR&&!bioBusy&&hiddenAt&&ls.get('bio',false)&&NB()&&Date.now()-hiddenAt>60000){hiddenAt=0;LOCKED=true;stopPolling();render();unlock();return;}
-  hiddenAt=0; if(CR&&!LOCKED)refresh(true,true);
+  hiddenAt=0; dlPoll(); if(CR&&!LOCKED)refresh(true,true);
 });
 
 /* ---------- views ---------- */
@@ -579,7 +641,7 @@ function homeView(){
   const openSlots=S.slots.filter(s=>s.status==='Open'&&s.date>=td&&s.date<=wk&&Number(s.booked)<Number(s.capacity)).length;
   let h='';
   if(S.isDefault) h+='<div class="warnbox">You are using the default password. Change it in More → Account.</div>';
-  if(S.update) h+='<div class="banner"><span>Update available (build '+S.update.n+')</span><button class="btn" data-a="doUpdate">Download</button></div>';
+  h+=updBar();
   h+='<div class="grid2"><div class="stat hot"><b>'+nNew+'</b><span>New enquiries</span></div><div class="stat"><b>'+todays.length+'</b><span>Jobs today</span></div>'+
      '<div class="stat"><b>'+B.filter(b=>b.Status==='Confirmed').length+'</b><span>Confirmed</span></div><div class="stat"><b>'+openSlots+'</b><span>Open slots (7 days)</span></div></div>';
   h+='<h2>Today</h2>'+(todays.length?todays.map(bookingCard).join(''):'<div class="card empty">No jobs today</div>');
@@ -637,12 +699,18 @@ const MENU=[
 ];
 function moreView(){
   const site=String(S.settings.siteUrl||'').trim();
-  return (S.update?'<div class="banner"><span>Update available (build '+S.update.n+')</span><button class="btn" data-a="doUpdate">Download</button></div>':'')+
+  return updBar()+
    (/^https?:\/\//.test(site)?'<button class="btn full" data-a="openSite">🌐 Open my website</button>':'')+
    '<div class="menu">'+MENU.map(g=>'<div class="gt">'+g[0]+'</div>'+g[1].map(x=>'<button data-a="sub" data-s="'+x[0]+'"><span><b>'+x[1]+' '+x[2]+'</b><small>'+x[3]+'</small></span><span>›</span></button>').join('')).join('')+'</div>'+
    '<button class="btn bad full" style="margin-top:8px" data-a="logout">Sign out</button><p class="muted" style="text-align:center;margin-top:14px">'+(BUILD?'Build '+BUILD:'Dev build')+'</p>';
 }
 const SITE_FIELDS=[['businessName','Business name'],['tagline','Tagline (one line under the name)'],['phone','Phone number (shown on site, used by the Call button)'],['whatsapp','WhatsApp number (leave empty to use the phone number)'],['email','Contact email shown on site (optional)'],['address','Address / service area'],['hours','Working hours'],['experience','Years of experience'],['jobsDone','Jobs completed'],['siteUrl','Your website link, e.g. https://yourname.in']];
+function reviewCard(){
+  const site=String(S.settings.siteUrl||'').trim().replace(/\/+$/,'');
+  if(!/^https?:\/\//.test(site)) return '<div class="card"><b>Ask customers for a review</b><p class="muted">First type your website link in More → Business &amp; contact (the last box) and save. Your review link will then appear here.</p></div>';
+  return '<div class="card"><b>Ask customers for a review</b><p class="muted">Send this link to a customer. They write a review and it shows on your website straight away. You can remove any review below.</p><p style="word-break:break-all;font-weight:600;margin:8px 0">'+esc(site+'/?review=1')+'</p><div class="row"><button class="btn wa" data-a="revWa">WhatsApp</button><button class="btn" data-a="revCopy">Copy link</button></div></div>';
+}
+function svcNote(){return '<div class="card"><p class="muted">Type the price in the third box (for example <b>From Rs 150</b>). Set the last box to <b>Hidden</b> to take a service off your website without deleting it. Tap Save when done.</p></div>';}
 function subView(){
   const s=ui.sub;
   const upBar=ui.up?'<div class="banner"><span>'+esc(ui.up)+'</span></div>':'';
@@ -675,13 +743,13 @@ function subView(){
   }
   if(LISTS[s]){
     const L=LISTS[s];
-    return ui.rows.map((r,n)=>'<div class="erow">'+L.cols.map((c,ci)=>c[2]?'<select data-i="row.'+n+'.'+ci+'">'+c[2].map(o=>'<option'+(r[ci]===o?' selected':'')+'>'+o+'</option>').join('')+'</select>':'<input placeholder="'+esc(c[1])+'" data-i="row.'+n+'.'+ci+'" value="'+esc(r[ci])+'">').join('')+'<button class="btn bad" data-a="rowDel" data-n="'+n+'">Remove</button></div>').join('')+
+    return (s==='reviews'?reviewCard():'')+(s==='services'?svcNote():'')+ui.rows.map((r,n)=>'<div class="erow">'+L.cols.map((c,ci)=>c[2]?'<select data-i="row.'+n+'.'+ci+'">'+c[2].map(o=>'<option'+(r[ci]===o?' selected':'')+'>'+o+'</option>').join('')+'</select>':'<input placeholder="'+esc(c[1])+'" data-i="row.'+n+'.'+ci+'" value="'+esc(r[ci])+'">').join('')+'<button class="btn bad" data-a="rowDel" data-n="'+n+'">Remove</button></div>').join('')+
      '<div class="row"><button class="btn" data-a="rowAdd">+ Add</button><button class="btn pri" data-a="rowSave">Save</button></div>';
   }
   if(s==='account') return (S.isDefault?'<div class="warnbox">Default password in use. Please change it.</div>':'')+'<div class="card"><label style="margin-top:0">Current password</label><input id="aOld" type="password"><label>New username</label><input id="aUser" autocapitalize="off" value="'+esc(CR&&CR.u)+'"><label>New password (6+ characters)</label><input id="aNew" type="password"><label>Repeat new password</label><input id="aNew2" type="password"><button class="btn pri full" style="margin-top:16px" data-a="saveAcc">Change login</button></div>';
   if(s==='app'){
     const th=ls.get('theme','auto');
-    return '<div class="card"><b>Theme</b><div class="row">'+['auto','light','dark'].map(t=>'<button class="btn'+(th===t?' pri':'')+'" data-a="theme" data-t="'+t+'">'+t+'</button>').join('')+'</div></div>'+
+    return updBar()+'<div class="card"><b>Theme</b><div class="row">'+['auto','light','dark'].map(t=>'<button class="btn'+(th===t?' pri':'')+'" data-a="theme" data-t="'+t+'">'+t+'</button>').join('')+'</div></div>'+
      '<div class="card"><b>Updates</b><p class="muted">'+(BUILD?'You have build '+BUILD+'.':'Dev build.')+'</p><div class="row"><button class="btn" data-a="chkUpd" id="chkBtn">Check for updates</button></div></div>'+
      '<div class="card"><b>Fingerprint lock</b><p class="muted">'+(NB()?'Ask for your fingerprint (or phone lock) when the app opens.':'Not available on this device.')+'</p>'+(NB()?'<div class="row"><button class="btn'+(ls.get('bio',false)?' pri':'')+'" data-a="bioToggle">'+(ls.get('bio',false)?'On - tap to turn off':'Turn on')+'</button></div>':'')+'</div>'+
      '<div class="card"><b>Server</b><p class="muted" style="word-break:break-all">'+esc(API)+'</p><div class="row"><button class="btn" data-a="changeUrl2">Change URL</button></div></div>';
@@ -699,7 +767,7 @@ function render(onlySpin){
   let body = sub?subView():({home:homeView,bookings:bookingsView,slots:slotsView,estimate:estimateView,more:moreView}[ui.tab])();
   if(!S.loaded&&!sub) body='<div class="empty">Loading...</div>';
   const tabs=[['home','🏠','Home'],['bookings','📋','Bookings'],['slots','📅','Slots'],['estimate','🧾','Estimate'],['more','☰','More']];
-  root.innerHTML='<header><h1>'+(sub?'<span data-a="back" style="cursor:pointer">‹ </span>':'')+esc(title)+'</h1><button class="btn" data-a="refresh">'+(S.busy?'<span class="spin">↻</span>':'↻')+'</button></header><main>'+body+'</main>'+
+  root.innerHTML='<header><h1>'+(sub?'<span data-a="back" style="cursor:pointer;padding:6px 14px 6px 0;font-size:1.3em">‹</span>':'')+esc(title)+'</h1><button class="btn" data-a="refresh">'+(S.busy?'<span class="spin">↻</span>':'↻')+'</button></header><main>'+body+'</main>'+
    '<nav class="tabs">'+tabs.map(t=>'<button class="'+(ui.tab===t[0]&&!sub?'on':'')+'" data-a="tab" data-t="'+t[0]+'"><i>'+t[1]+'</i>'+t[2]+(t[0]==='bookings'&&nNew?'<span class="dot">'+nNew+'</span>':'')+'</button>').join('')+'</nav>';
   if(ui.tab==='estimate'&&!sub) updEstTot();
   if(focus==='srch'){const el=$('srch');if(el){el.focus();el.setSelectionRange(el.value.length,el.value.length);}}
@@ -707,11 +775,26 @@ function render(onlySpin){
 function updEstTot(){const el=$('estTot');if(el)el.textContent='Total '+inr(estCalc().total);}
 
 /* ---------- actions ---------- */
-function goSub(s){history.pushState({s},'');ui.sub=s;
-  if(LISTS[s]){ui.rows=(S[s]||[]).map(r=>LISTS[s].cols.map(c=>String(r[c[0]]==null?'':r[c[0]])));if(!ui.rows.length&&s!=='gallery')ui.rows=[LISTS[s].cols.map(()=>'')];}
+function goSub(s){dirty=false;ui.sub=s;
+  if(LISTS[s]){ui.rows=(S[s]||[]).map(r=>LISTS[s].cols.map(c=>String(r[c[0]]==null?'':r[c[0]])));if(!ui.rows.length&&s!=='gallery')ui.rows=[LISTS[s].cols.map(()=>'')];
+    if(s==='services')ui.rows.forEach(r=>{if(!r[4])r[4]='Showing';});}
   if(s==='look'){const st=S.settings;ui.look={style:STYLES.some(x=>x[0]===st.style)?st.style:'default',hindi:st.hindi==='on',badge:st.badge===undefined?DEF_BADGE:String(st.badge),notice:String(st.notice||''),chips:String(st.chips||''),accent:String(st.accent||'')};}
   render();scrollTo(0,0);}
-window.addEventListener('popstate',()=>{ui.sub='';render();});
+/* Android back button: close the open screen -> go to Home -> press twice to exit */
+function closeSub(force){
+  if(!ui.sub) return;
+  if(dirty&&!force&&!confirm('Discard your unsaved changes?')) return;
+  dirty=false; ui.sub=''; render(); scrollTo(0,0);
+}
+function exitApp(){const a=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.App; if(a&&a.exitApp) a.exitApp();}
+function backPress(){
+  if(LOCKED||!CR){exitApp();return;}
+  if(ui.sub){closeSub();return;}
+  if(ui.tab!=='home'){ui.tab='home';render();scrollTo(0,0);return;}
+  if(Date.now()-lastBack<2000){exitApp();return;}
+  lastBack=Date.now(); toast('Press back again to exit');
+}
+(function(){const a=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.App; if(a&&a.addListener) a.addListener('backButton',backPress);})();
 const A={
   login:doLogin,
   togglePw(){const i=$('lPass'),b=$('lShow');if(!i)return;const h=i.type==='password';i.type=h?'text':'password';b.textContent=h?'Hide password':'Show password';},
@@ -719,11 +802,14 @@ const A={
   changeUrl2(){const v=prompt('Web app URL',API);if(v&&/^https:\/\/script\.google\.com\/.+/.test(v.trim())){API=v.trim();ls.set('api',API);toast('Saved');refresh();}},
   logout(){if(confirm('Sign out?'))logout();},
   refresh(){refresh();checkUpdate();},
-  tab(t){ui.sub='';ui.tab=t.dataset.t;render();scrollTo(0,0);},
-  back(){history.back();},
+  tab(t){if(ui.sub&&dirty&&!confirm('Discard your unsaved changes?'))return;dirty=false;ui.sub='';ui.tab=t.dataset.t;render();scrollTo(0,0);},
+  back(){closeSub();},
   sub(t){goSub(t.dataset.s);},
   filter(t){ui.filter=t.dataset.f;render();},
-  doUpdate(){if(S.update)ext(S.update.url);},
+  doUpdate,
+  doInstall,
+  revWa(){const site=String(S.settings.siteUrl||'').trim().replace(/\/+$/,'');ext(waLink('','Thank you for choosing '+(S.settings.businessName||'us')+'! Please share your feedback, it takes 1 minute: '+site+'/?review=1'));},
+  async revCopy(){const site=String(S.settings.siteUrl||'').trim().replace(/\/+$/,'');try{await navigator.clipboard.writeText(site+'/?review=1');toast('Link copied');}catch(e){toast('Could not copy',true);}},
   chkUpd(){checkUpdate(true);},
   wa(t){const b=S.bookings.find(x=>x.ID===t.dataset.id);if(b)ext(waLink(b.Phone,waMsg(b)));},
   async status(t){
@@ -763,39 +849,39 @@ const A={
     if(o.whatsapp){const w=p10(o.whatsapp);if(!/^[6-9]\d{9}$/.test(w)){toast('WhatsApp must be a 10-digit mobile number, or leave it empty',true);return;}o.whatsapp=w;}
     if(o.email&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(o.email)){toast('Contact email does not look right',true);return;}
     if(o.siteUrl&&!/^https?:\/\//i.test(o.siteUrl))o.siteUrl='https://'+o.siteUrl;
-    t.disabled=true;try{await api('saveSettings',{settings:o});Object.assign(S.settings,o);toast('Saved');render();}catch(e){toast(e.message,true);t.disabled=false;}},
+    t.disabled=true;try{await api('saveSettings',{settings:o});Object.assign(S.settings,o);dirty=false;toast('Saved');render();}catch(e){toast(e.message,true);t.disabled=false;}},
   logoUp(){$('fileLogo').click();},
   async logoDel(){if(!confirm('Remove the logo?'))return;try{await api('saveSettings',{settings:{logoUrl:''}});S.settings.logoUrl='';render();toast('Logo removed');}catch(e){toast(e.message,true);}},
   photoGal(){$('fileGal').click();},
   photoCam(){$('fileCam').click();},
   openSite(){const u=String(S.settings.siteUrl||'').trim();if(/^https?:\/\//.test(u))ext(u);},
-  pickStyle(t){ui.look.style=t.dataset.v;render();},
-  toggleHi(){ui.look.hindi=!ui.look.hindi;render();},
-  hideBadge(){ui.look.badge='';render();},
-  resetBadge(){ui.look.badge=DEF_BADGE;render();},
-  resetAccent(){ui.look.accent='';render();},
+  pickStyle(t){dirty=true;ui.look.style=t.dataset.v;render();},
+  toggleHi(){dirty=true;ui.look.hindi=!ui.look.hindi;render();},
+  hideBadge(){dirty=true;ui.look.badge='';render();},
+  resetBadge(){dirty=true;ui.look.badge=DEF_BADGE;render();},
+  resetAccent(){dirty=true;ui.look.accent='';render();},
   async saveLook(t){const L=ui.look;t.disabled=true;
     try{const o={style:L.style,hindi:L.hindi?'on':'off',badge:L.badge.trim(),notice:L.notice.trim(),chips:L.chips.trim(),accent:/^#[0-9a-f]{6}$/i.test(L.accent)?L.accent:''};
-      await api('saveSettings',{settings:o});Object.assign(S.settings,o);toast('Saved. Reload your website to see it.');}
+      await api('saveSettings',{settings:o});Object.assign(S.settings,o);dirty=false;toast('Saved. Reload your website to see it.');}
     catch(e){toast(e.message,true);}t.disabled=false;},
   async saveAlerts(t){const v=$('al_email').value.trim();
     if(v&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)){toast('That email does not look right',true);return;}
-    t.disabled=true;try{await api('saveSettings',{settings:{notifyEmail:v}});S.settings.notifyEmail=v;toast(v?'Saved':'Email alerts turned off');}catch(e){toast(e.message,true);}t.disabled=false;},
+    t.disabled=true;try{await api('saveSettings',{settings:{notifyEmail:v}});S.settings.notifyEmail=v;dirty=false;toast(v?'Saved':'Email alerts turned off');}catch(e){toast(e.message,true);}t.disabled=false;},
   async testEmail(t){if(!String(S.settings.notifyEmail||'').trim()){toast('Save your email first',true);return;}
     t.disabled=true;t.textContent='Sending...';
     try{await api('testEmail');toast('Test email sent. Check your inbox and spam folder.');}catch(e){toast(e.message,true);}
     t.disabled=false;t.textContent='Send test email';},
-  rowAdd(){ui.rows.push(LISTS[ui.sub].cols.map(c=>c[2]?c[2][0]:(c[0]==='Rating'?'5':'')));render();},
-  rowDel(t){ui.rows.splice(Number(t.dataset.n),1);render();},
+  rowAdd(){dirty=true;ui.rows.push(LISTS[ui.sub].cols.map(c=>c[2]?c[2][0]:(c[0]==='Rating'?'5':'')));render();},
+  rowDel(t){dirty=true;ui.rows.splice(Number(t.dataset.n),1);render();},
   async rowSave(t){const L=LISTS[ui.sub];const rows=ui.rows.filter(r=>r[0].trim()||r[1].trim());
-    t.disabled=true;try{await api('saveRows',{sheet:L.sheet,rows});S[ui.sub]=rows.map(r=>{const o={};L.cols.forEach((c,i)=>o[c[0]]=r[i]);return o;});toast('Saved');}catch(e){toast(e.message,true);}t.disabled=false;},
+    t.disabled=true;try{await api('saveRows',{sheet:L.sheet,rows});S[ui.sub]=rows.map(r=>{const o={};L.cols.forEach((c,i)=>o[c[0]]=r[i]);return o;});dirty=false;toast('Saved');}catch(e){toast(e.message,true);}t.disabled=false;},
   async saveAcc(t){
     const old=$('aOld').value,nu=$('aUser').value.trim(),np=$('aNew').value,np2=$('aNew2').value;
     if(old!==(CR&&CR.p)){toast('Current password is wrong',true);return;}
     if(nu.length<3||np.length<6){toast('Username 3+ and password 6+ characters',true);return;}
     if(np!==np2){toast('New passwords do not match',true);return;}
     t.disabled=true;
-    try{await api('changeLogin',{newUser:nu,newPass:np});CR={u:nu,p:np};ls.set('cr',CR);ls.set('lastUser',nu);S.isDefault=false;toast('Login changed');history.back();}
+    try{await api('changeLogin',{newUser:nu,newPass:np});CR={u:nu,p:np};ls.set('cr',CR);ls.set('lastUser',nu);S.isDefault=false;toast('Login changed');closeSub(true);}
     catch(e){toast(e.message,true);t.disabled=false;}
   },
   async notifToggle(){const on=!ls.get('notif',true);ls.set('notif',on);if(on)await askNotifPermission();render();},
@@ -813,7 +899,9 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t
 ['fileGal','fileCam'].forEach(id=>$(id).addEventListener('change',e=>{const f=[...e.target.files];e.target.value='';uploadPhotos(f);}));
 $('fileLogo').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';uploadLogo(f);});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.target.id==='lPass'||e.target.id==='lUser'||e.target.id==='lUrl'))doLogin();});
+document.addEventListener('input',e=>{const t=e.target;if(t&&t.type==='tel'){let d=String(t.value).replace(/\D/g,'');if(d.length>=12&&d.startsWith('91'))d=d.slice(2);else if(d.length===11&&d[0]==='0')d=d.slice(1);d=d.slice(0,10);if(t.value!==d)t.value=d;}},true);
 document.addEventListener('input',e=>{
+  if(ui.sub)dirty=true;
   const k=e.target.dataset&&e.target.dataset.i; if(!k)return;
   const v=e.target.value, p=k.split('.');
   if(k==='q'){ui.q=v;render();return;}
@@ -825,6 +913,7 @@ document.addEventListener('input',e=>{
 /* ---------- start ---------- */
 LOCKED=!!(CR&&ls.get('bio',false)&&NB());
 render();
+dlPoll();
 if(LOCKED) unlock(); else if(CR){ refresh(); startPolling(); checkUpdate(); }
 </script>
 <!-- ADMIN-END -->
@@ -931,12 +1020,15 @@ function render(){
 
   const g=(DATA.gallery||[]).filter(x=>/^(https:\/\/|images\/)/.test(x.ImageURL));
   $('gallery').innerHTML=g.map(x=>'<figure><img loading="lazy" onerror="this.parentNode.remove()" src="'+esc(x.ImageURL)+'" alt="'+esc(x.Caption)+'"><figcaption>'+esc(x.Caption)+'</figcaption></figure>').join('');
+  $('slideTrack').innerHTML=g.map((x,i)=>'<figure><img '+(i?'loading="lazy" ':'')+'onerror="this.parentNode.remove()" src="'+esc(x.ImageURL)+'" alt="'+esc(x.Caption)+'">'+(x.Caption?'<figcaption>'+esc(x.Caption)+'</figcaption>':'')+'</figure>').join('');
+  $('slides').style.display=g.length?'':'none'; startSlides();
   if(!g.length) $('gallery').innerHTML='<p class="sub" style="grid-column:1/-1">Photos of our recent work will be added here soon.</p>';
   $('work').style.display=''; $('navWork').parentNode.style.display='';
 
   const r=DATA.reviews||[];
   $('reviewGrid').innerHTML=r.map(x=>'<div class="card"><div class="stars">'+'\u2605'.repeat(Math.min(5,Number(x.Rating)||5))+'</div><p>'+esc(x.Text)+'</p><div class="who">'+esc(x.Name)+'</div></div>').join('');
-  $('reviews').style.display=r.length?'':'none'; $('navReviews').parentNode.style.display=r.length?'':'none';
+  if(!r.length) $('reviewGrid').innerHTML='<p class="sub" style="grid-column:1/-1;text-align:center">Be the first to leave a review.</p>';
+  $('reviews').style.display=''; $('navReviews').parentNode.style.display='';
 
   const sl=DATA.slots||[];
   $('fSlot').innerHTML=sl.length
@@ -961,8 +1053,51 @@ async function load(){
   document.body.classList.remove('loading');
 }
 
+/* ---------- Top slideshow: photos slide sideways by themselves ---------- */
+let slideT=null;
+function startSlides(){
+  clearInterval(slideT); slideT=null;
+  const tr=$('slideTrack'), f=tr.querySelectorAll('figure'); if(f.length<2||matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  let i=0, hold=0;
+  ['touchstart','pointerdown','wheel'].forEach(ev=>tr.addEventListener(ev,()=>{hold=Date.now()+7000;},{passive:true}));
+  slideT=setInterval(()=>{
+    if(Date.now()<hold||document.hidden) return;
+    const fs=tr.querySelectorAll('figure'); if(fs.length<2) return;
+    // continue from wherever the visitor has scrolled to
+    let cur=0,best=1e9; fs.forEach((el,n)=>{const d=Math.abs(el.offsetLeft+el.offsetWidth/2-(tr.scrollLeft+tr.clientWidth/2)); if(d<best){best=d;cur=n;}});
+    i=(cur+1)%fs.length; const el=fs[i];
+    tr.scrollTo({left:el.offsetLeft-(tr.clientWidth-el.offsetWidth)/2,behavior:'smooth'});
+  },3500);
+}
+$('slideTrack').addEventListener('click',e=>{const m=e.target.closest('img');if(!m)return;const o=document.createElement('div');o.className='lb';o.innerHTML='<img alt="">';o.firstChild.src=m.src;o.onclick=()=>o.remove();document.body.appendChild(o);});
+
 /* ---------- Gallery: tap a photo to enlarge ---------- */
 $('gallery').addEventListener('click',e=>{const i=e.target.closest('img');if(!i)return;const o=document.createElement('div');o.className='lb';o.innerHTML='<img alt="">';o.firstChild.src=i.src;o.onclick=()=>o.remove();document.body.appendChild(o);});
+
+/* ---------- Customer review ---------- */
+let RV=5;
+(function(){
+  const st=$('rvStars');
+  const paint=()=>{st.innerHTML=[1,2,3,4,5].map(n=>'<button type="button" data-v="'+n+'" class="'+(n<=RV?'on':'')+'" aria-label="'+n+' star">\u2605</button>').join('');};
+  paint(); st.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;RV=Number(b.dataset.v);paint();});
+  $('rvOpen').addEventListener('click',()=>{$('rvForm').style.display='block';$('rvOpen').style.display='none';$('rvName').focus();});
+  $('rvForm').addEventListener('submit',async ev=>{
+    ev.preventDefault(); const m=$('rvMsg'),b=$('rvSend'); m.className='msg';
+    if($('rvWeb').value) return;
+    const name=$('rvName').value.trim(), text=$('rvText').value.trim();
+    if(name.length<2||text.length<5){m.textContent='Please enter your name and a short review.';m.className='msg err';return;}
+    b.disabled=true; b.textContent='Sending...';
+    let res={ok:true};
+    if(API_URL){try{const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'review',name,text,rating:RV})});res=await r.json();}
+      catch(e){res={ok:false,error:'Could not reach the server. Please try again.'};}}
+    b.disabled=false; b.textContent='Submit review';
+    if(!res.ok){m.textContent=res.error||'Something went wrong.';m.className='msg err';return;}
+    DATA.reviews=[{Name:name,Text:text,Rating:RV}].concat(DATA.reviews||[]); render();
+    $('rvForm').style.display='none'; $('rvOpen').style.display='none';
+    $('rvOpen').parentNode.innerHTML='<p style="font-weight:700">Thank you! Your review is now on our website.</p>';
+  });
+  if(/[?&]review=1/.test(location.search)){setTimeout(()=>{$('rvOpen').click();$('reviews').scrollIntoView();},500);}
+})();
 
 /* ---------- Phone check ---------- */
 function cleanPhone(v){
