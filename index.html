@@ -2,40 +2,100 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>
+/* One file, two jobs: normal browsers get the website; the Android app turns this page into the admin app. */
+(function(){var n=false;try{n=!!(window.Capacitor&&typeof Capacitor.isNativePlatform==='function'&&Capacitor.isNativePlatform())||(location.protocol==='https:'&&location.hostname==='localhost'&&/Android/.test(navigator.userAgent));}catch(e){}
+window.__APP=n;if(n)document.documentElement.className='isapp';})();
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Your Business Name | Electrician</title>
 <meta name="description" content="Professional electrician services. Book a slot online.">
 <meta name="theme-color" content="#f5a800">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;700&family=Playfair+Display:wght@600;800&family=Poppins:wght@400;500;600;700;800&family=Teko:wght@500;700&display=swap" rel="stylesheet">
 <style>
+.isapp body{visibility:hidden}
 :root{
   --bg:#f8f9fb;--card:#ffffff;--text:#0f172a;--muted:#5b6475;--line:#e5e8ee;
   --accent:#f5a800;--accent-ink:#1a1400;--shadow:0 6px 24px rgba(15,23,42,.08);
   --hero:linear-gradient(135deg,#fff8e6 0%,#f8f9fb 60%);
+  --r:16px;--rb:12px;--ri:10px;--pat:none;
+  --fb:'Poppins',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;--fh:var(--fb);
 }
 [data-theme="dark"]{
   --bg:#0b1220;--card:#131c2e;--text:#e8ecf3;--muted:#9aa5b8;--line:#22304a;
   --accent:#ffbf1f;--accent-ink:#1a1400;--shadow:0 6px 24px rgba(0,0,0,.4);
   --hero:linear-gradient(135deg,#14213a 0%,#0b1220 60%);
 }
+/* ===== Styles (chosen from the admin app) ===== */
+[data-style="saffron"]{--bg:#fff7ec;--card:#fff;--text:#3b1d0e;--muted:#7a5a46;--line:#f0d9bd;--accent:#e8590c;--accent-ink:#fff;--shadow:0 4px 14px rgba(122,31,31,.10);--hero:linear-gradient(180deg,#ffe9c9,#fff7ec);--r:6px;--rb:6px;--ri:6px;
+  --fh:'Playfair Display',Georgia,serif;--fb:'Mukta','Poppins',system-ui,sans-serif;
+  --pat:radial-gradient(circle at center,transparent 0 14px,color-mix(in srgb,var(--accent) 11%,transparent) 14px 16px,transparent 16px 30px,color-mix(in srgb,var(--accent) 8%,transparent) 30px 32px,transparent 32px)}
+[data-style="saffron"][data-theme="dark"]{--bg:#1c0f0a;--card:#2a1812;--text:#fbe9d7;--muted:#d1ad92;--line:#4a2e22;--accent:#ff8a3d;--accent-ink:#2a0f00;--shadow:0 4px 14px rgba(0,0,0,.4);--hero:linear-gradient(180deg,#3a1d12,#1c0f0a)}
+[data-style="royal"]{--bg:#f6f3ec;--card:#fffdf8;--text:#0e1a38;--muted:#58607a;--line:#e3d9bd;--accent:#b8860b;--accent-ink:#fff;--shadow:0 4px 16px rgba(14,26,56,.10);--hero:linear-gradient(180deg,#efe7d1,#f6f3ec);--r:4px;--rb:4px;--ri:4px;
+  --fh:'Playfair Display',Georgia,serif;--fb:'Poppins',system-ui,sans-serif}
+[data-style="royal"][data-theme="dark"]{--bg:#0a1230;--card:#121c45;--text:#f3ead2;--muted:#aab2cf;--line:#2c3a73;--accent:#e6b422;--accent-ink:#1a1400;--shadow:0 4px 16px rgba(0,0,0,.4);--hero:linear-gradient(135deg,#0f1b4d,#0a1230)}
+[data-style="green"]{--bg:#f4faf4;--card:#fff;--text:#10311a;--muted:#4f6b57;--line:#d9ebd9;--accent:#138808;--accent-ink:#fff;--shadow:0 6px 22px rgba(19,136,8,.10);--hero:linear-gradient(135deg,#e6f6e3,#f4faf4);--r:22px;--rb:99px;--ri:14px;
+  --fh:'Mukta',system-ui,sans-serif;--fb:'Mukta',system-ui,sans-serif}
+[data-style="green"][data-theme="dark"]{--bg:#07140b;--card:#0f2415;--text:#e3f3e5;--muted:#9bbfa3;--line:#1c3d27;--accent:#38c928;--accent-ink:#04200a;--shadow:0 6px 22px rgba(0,0,0,.4);--hero:linear-gradient(135deg,#0d2a14,#07140b)}
+[data-style="bold"]{--bg:#f5f5f5;--card:#fff;--text:#111;--muted:#555;--line:#ddd;--accent:#d62828;--accent-ink:#fff;--shadow:none;--hero:#fff;--r:2px;--rb:2px;--ri:2px;
+  --fh:'Teko',Impact,'Arial Narrow',sans-serif;--fb:'Poppins',system-ui,sans-serif}
+[data-style="bold"][data-theme="dark"]{--bg:#0d0d0d;--card:#181818;--text:#f2f2f2;--muted:#a3a3a3;--line:#2b2b2b;--accent:#ff3b3b;--accent-ink:#fff;--hero:#0d0d0d}
+[data-style="saffron"] .hero .wrap,[data-style="royal"] .hero .wrap{grid-template-columns:1fr;text-align:center}
+[data-style="saffron"] .hero p,[data-style="royal"] .hero p{margin-left:auto;margin-right:auto}
+[data-style="saffron"] .cta,[data-style="royal"] .cta,[data-style="saffron"] .chips,[data-style="royal"] .chips{justify-content:center}
+[data-style="saffron"] .stats,[data-style="royal"] .stats{grid-template-columns:repeat(4,1fr)}
+@media(max-width:760px){[data-style="saffron"] .stats,[data-style="royal"] .stats{grid-template-columns:1fr 1fr}}
+[data-style="saffron"] h2::after{content:"\25C6  \25C6  \25C6";display:block;font-size:.55rem;letter-spacing:6px;color:var(--accent);margin-top:6px}
+[data-style="royal"] .card,[data-style="royal"] form,[data-style="royal"] .stat{border-color:color-mix(in srgb,var(--accent) 45%,var(--line))}
+[data-style="green"] header::after{content:"";display:block;height:4px;background:linear-gradient(90deg,#ff9933 0 33.3%,#fff 33.3% 66.6%,#138808 66.6%)}
+[data-style="bold"] h1,[data-style="bold"] h2,[data-style="bold"] h3,[data-style="bold"] .logo{text-transform:uppercase;letter-spacing:.02em}
+[data-style="bold"] h2{font-size:clamp(2.2rem,6vw,3rem);line-height:1}
+[data-style="bold"] .hero h1{font-size:clamp(3rem,10vw,5.4rem);line-height:.92;letter-spacing:.01em}
+[data-style="bold"] .hero{border-bottom:6px solid var(--accent)}
+[data-style="bold"] .card{border-left:5px solid var(--accent)}
+[data-style="bold"] .stat b{font-size:2.6rem}
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth;scroll-padding-top:70px}
-body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.6;transition:background .25s,color .25s}
+body{font-family:var(--fb);background:var(--bg);color:var(--text);line-height:1.6;transition:background .25s,color .25s}
+h1,h2,h3,.logo,.stat b{font-family:var(--fh)}
 a{color:inherit;text-decoration:none}
 .wrap{max-width:1100px;margin:0 auto;padding:0 20px}
 section{padding:64px 0}
 main{transition:opacity .3s}
-body.loading main{opacity:0}
+header{transition:opacity .3s}
+body.loading main,body.loading header{opacity:0}
+/* optional Hindi helper text (turned on from the admin app) */
+.hi{display:none}
+[data-hi="on"] .hi{display:block;font-size:.8em;font-weight:500;opacity:.85;font-family:'Mukta','Noto Sans Devanagari',system-ui,sans-serif;letter-spacing:0;text-transform:none}
+[data-hi="on"] .btn .hi,[data-hi="on"] label .hi{display:inline;margin-left:6px}
+.notice{display:none;background:var(--accent);color:var(--accent-ink);text-align:center;padding:9px 16px;font-weight:600;font-size:.92rem}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.chips span{padding:6px 12px;border:1px solid var(--line);border-radius:99px;background:var(--card);font-size:.85rem;font-weight:600}
+.mbar{display:none}
+@media(max-width:760px){
+  .mbar{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;position:fixed;left:0;right:0;bottom:0;z-index:55;background:var(--card);border-top:1px solid var(--line);padding:8px 10px calc(8px + env(safe-area-inset-bottom))}
+  .mbar a{display:flex;align-items:center;justify-content:center;gap:6px;padding:11px 4px;border-radius:var(--rb);font-weight:700;font-size:.9rem;border:1.5px solid var(--line)}
+  .mbar a.p{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+  .mbar a.w{background:#25d366;color:#fff;border-color:#25d366}
+  #wa{display:none}
+  body{padding-bottom:72px}
+}
 h2{font-size:clamp(1.6rem,4vw,2.1rem);margin-bottom:8px;letter-spacing:-.02em}
 .sub{color:var(--muted);margin-bottom:32px;max-width:560px}
-.btn{display:inline-flex;align-items:center;gap:8px;padding:12px 22px;border-radius:12px;font-weight:600;border:0;cursor:pointer;font-size:1rem;font-family:inherit;transition:transform .15s,box-shadow .15s}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:12px 22px;border-radius:var(--rb);font-weight:600;border:0;cursor:pointer;font-size:1rem;font-family:inherit;transition:transform .15s,box-shadow .15s}
 .btn:hover{transform:translateY(-2px)}
-.btn-primary{background:var(--accent);color:var(--accent-ink);box-shadow:0 6px 18px rgba(245,168,0,.35)}
+.btn-primary{background:var(--accent);color:var(--accent-ink);box-shadow:0 6px 18px color-mix(in srgb,var(--accent) 35%,transparent)}
 .btn-ghost{background:transparent;border:1.5px solid var(--line);color:var(--text)}
 .btn-wa{background:#25d366;color:#fff}
 /* header */
 header{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
 .nav{display:flex;align-items:center;justify-content:space-between;height:64px}
-.logo{font-weight:800;font-size:1.15rem;display:flex;align-items:center;gap:8px}
+.nav{gap:10px}
+.logo{font-weight:800;font-size:1.15rem;display:flex;align-items:center;gap:8px;min-width:0}
+.logo i{flex:none;overflow:hidden}
+.logo span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .logo i{display:grid;place-items:center;width:32px;height:32px;border-radius:9px;background:var(--accent);color:var(--accent-ink);font-style:normal}
 nav ul{display:flex;gap:26px;list-style:none;align-items:center}
 nav a.l{color:var(--muted);font-weight:500}
@@ -48,27 +108,27 @@ nav a.l:hover{color:var(--text)}
   nav ul.open{display:flex}
 }
 /* hero */
-.hero{background:var(--hero);padding:72px 0 56px}
+.hero{background:var(--pat),var(--hero);background-size:64px 64px,auto;padding:72px 0 56px}
 .hero .wrap{display:grid;grid-template-columns:1.2fr .8fr;gap:40px;align-items:center}
 .badge{display:inline-block;padding:6px 14px;border-radius:99px;background:color-mix(in srgb,var(--accent) 18%,transparent);font-size:.85rem;font-weight:600;margin-bottom:18px}
 .hero h1{font-size:clamp(2rem,6vw,3.4rem);line-height:1.1;letter-spacing:-.03em;margin-bottom:16px}
 .hero p{color:var(--muted);font-size:1.1rem;margin-bottom:26px;max-width:520px}
 .cta{display:flex;gap:12px;flex-wrap:wrap}
 .stats{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;box-shadow:var(--shadow)}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:22px;box-shadow:var(--shadow)}
 .stat b{display:block;font-size:2rem;color:var(--accent)}
 .stat span{color:var(--muted);font-size:.9rem}
 @media(max-width:760px){.hero .wrap{grid-template-columns:1fr}.hero{padding:44px 0 36px}}
 /* cards */
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px;box-shadow:var(--shadow);transition:transform .2s}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:24px;box-shadow:var(--shadow);transition:transform .2s}
 .card:hover{transform:translateY(-4px)}
-.ic{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;background:color-mix(in srgb,var(--accent) 20%,transparent);font-size:1.4rem;margin-bottom:14px}
+.ic{width:46px;height:46px;border-radius:var(--rb);display:grid;place-items:center;background:color-mix(in srgb,var(--accent) 20%,transparent);font-size:1.4rem;margin-bottom:14px}
 .card h3{font-size:1.1rem;margin-bottom:6px}
 .card p{color:var(--muted);font-size:.95rem}
 .price{display:inline-block;margin-top:12px;font-weight:700;color:var(--accent)}
 .gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
-.gal figure{border-radius:14px;overflow:hidden;border:1px solid var(--line);background:var(--card)}
+.gal figure{border-radius:var(--r);overflow:hidden;border:1px solid var(--line);background:var(--card)}
 .gal img{width:100%;height:180px;object-fit:cover;display:block}
 .gal figcaption{padding:10px 14px;font-size:.9rem;color:var(--muted)}
 .stars{color:var(--accent);letter-spacing:2px;margin-bottom:8px}
@@ -76,10 +136,10 @@ nav a.l:hover{color:var(--text)}
 /* booking */
 .book{display:grid;grid-template-columns:1fr 1fr;gap:32px;align-items:start}
 @media(max-width:760px){.book{grid-template-columns:1fr}}
-form{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:26px;box-shadow:var(--shadow)}
+form{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:26px;box-shadow:var(--shadow)}
 label{display:block;font-weight:600;font-size:.9rem;margin:14px 0 6px}
 label:first-child{margin-top:0}
-input,select,textarea{width:100%;padding:12px 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--text);font:inherit}
+input,select,textarea{width:100%;padding:12px 14px;border-radius:var(--ri);border:1.5px solid var(--line);background:var(--bg);color:var(--text);font:inherit}
 input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);border-color:transparent}
 textarea{resize:vertical;min-height:80px}
 form .btn{width:100%;justify-content:center;margin-top:20px}
@@ -100,16 +160,17 @@ footer{border-top:1px solid var(--line);padding:28px 0;text-align:center;color:v
 </head>
 <body>
 
+<div class="notice" id="notice"></div>
 <header>
   <div class="wrap nav">
-    <a href="#home" class="logo"><i>&#9889;</i><span id="bizName"></span></a>
+    <a href="#home" class="logo"><i id="logoI">&#9889;</i><span id="bizName"></span></a>
     <nav>
       <ul id="menu">
         <li><a class="l" href="#services">Services</a></li>
         <li><a class="l" href="#work" id="navWork">Our Work</a></li>
         <li><a class="l" href="#reviews" id="navReviews">Reviews</a></li>
         <li><a class="l" href="#contact">Contact</a></li>
-        <li><a class="btn btn-primary" href="#book" style="padding:9px 18px">Book Now</a></li>
+        <li><a class="btn btn-primary" href="#book" style="padding:9px 18px">Book Now<span class="hi">अभी बुक करें</span></a></li>
       </ul>
     </nav>
     <div style="display:flex;gap:8px">
@@ -123,13 +184,14 @@ footer{border-top:1px solid var(--line);padding:28px 0;text-align:center;color:v
   <div class="hero">
     <div class="wrap">
       <div>
-        <span class="badge">&#9889; Licensed &amp; Trusted Electrician</span>
+        <span class="badge" id="badge"></span>
         <h1 id="heroTitle">Safe, reliable electrical work</h1>
         <p id="tagline">Safe, reliable electrical work for your home and shop</p>
         <div class="cta">
-          <a href="#book" class="btn btn-primary">Book a Slot</a>
-          <a id="callBtn" href="#" class="btn btn-ghost">Call Now</a>
+          <a href="#book" class="btn btn-primary">Book a Slot<span class="hi">स्लॉट बुक करें</span></a>
+          <a id="callBtn" href="#" class="btn btn-ghost">Call Now<span class="hi">कॉल करें</span></a>
         </div>
+        <div class="chips" id="chips"></div>
       </div>
       <div class="stats">
         <div class="stat"><b id="statExp">10+</b><span>Years experience</span></div>
@@ -142,7 +204,7 @@ footer{border-top:1px solid var(--line);padding:28px 0;text-align:center;color:v
 
   <section id="services">
     <div class="wrap">
-      <h2>Our Services</h2>
+      <h2>Our Services<span class="hi">हमारी सेवाएं</span></h2>
       <p class="sub">From a single fan to a full building, done neatly and safely.</p>
       <div class="grid" id="serviceGrid"></div>
     </div>
@@ -150,7 +212,7 @@ footer{border-top:1px solid var(--line);padding:28px 0;text-align:center;color:v
 
   <section id="work" style="background:color-mix(in srgb,var(--card) 50%,var(--bg))">
     <div class="wrap">
-      <h2>Our Work</h2>
+      <h2>Our Work<span class="hi">हमारा काम</span></h2>
       <p class="sub">A few recent jobs.</p>
       <div class="gal" id="gallery"></div>
     </div>
@@ -158,7 +220,7 @@ footer{border-top:1px solid var(--line);padding:28px 0;text-align:center;color:v
 
   <section id="reviews">
     <div class="wrap">
-      <h2>What Customers Say</h2>
+      <h2>What Customers Say<span class="hi">ग्राहकों की राय</span></h2>
       <p class="sub">Real feedback from real customers.</p>
       <div class="grid" id="reviewGrid"></div>
     </div>
@@ -167,7 +229,7 @@ footer{border-top:1px solid var(--line);padding:28px 0;text-align:center;color:v
   <section id="book" style="background:color-mix(in srgb,var(--card) 50%,var(--bg))">
     <div class="wrap book">
       <div>
-        <h2>Book a Slot</h2>
+        <h2>Book a Slot<span class="hi">स्लॉट बुक करें</span></h2>
         <p class="sub">Pick a service and a time. We will confirm your booking on WhatsApp or by call.</p>
         <ul class="info" id="contact">
           <li>&#128222;<div><b>Phone</b><br><span id="infoPhone">-</span></div></li>
@@ -177,15 +239,15 @@ footer{border-top:1px solid var(--line);padding:28px 0;text-align:center;color:v
       </div>
       <div>
         <form id="bookForm" novalidate>
-          <label for="fName">Your name</label>
+          <label for="fName">Your name<span class="hi">आपका नाम</span></label>
           <input id="fName" required maxlength="80" autocomplete="name">
-          <label for="fPhone">Mobile number</label>
+          <label for="fPhone">Mobile number<span class="hi">मोबाइल नंबर</span></label>
           <input id="fPhone" type="tel" inputmode="numeric" required autocomplete="tel" placeholder="10-digit mobile">
-          <label for="fService">Service</label>
+          <label for="fService">Service<span class="hi">सेवा</span></label>
           <select id="fService"></select>
-          <label for="fSlot">Preferred slot</label>
+          <label for="fSlot">Preferred slot<span class="hi">समय चुनें</span></label>
           <select id="fSlot"></select>
-          <label for="fAddr">Address</label>
+          <label for="fAddr">Address<span class="hi">पता</span></label>
           <input id="fAddr" maxlength="200" autocomplete="street-address">
           <label for="fNotes">Details (optional)</label>
           <textarea id="fNotes" maxlength="300" placeholder="Tell us about the problem"></textarea>
@@ -201,16 +263,547 @@ footer{border-top:1px solid var(--line);padding:28px 0;text-align:center;color:v
 
 <footer><div class="wrap">&copy; <span id="year"></span> <span id="footName"></span>. All rights reserved.</div></footer>
 
+<div class="mbar">
+  <a class="p" href="#book">Book</a>
+  <a id="mCall" href="#">&#128222; Call</a>
+  <a class="w" id="mWa" href="#" target="_blank" rel="noopener">WhatsApp</a>
+</div>
 <a class="fab" id="wa" href="#" target="_blank" rel="noopener" aria-label="WhatsApp">&#128172;</a>
 <button class="fab" id="top" aria-label="Scroll to top">&#8593;</button>
 
+<!-- ADMIN-START: the admin app used by the Android app. Do not edit between ADMIN-START and ADMIN-END. -->
+<script type="text/plain" id="adm-css">
+:root{--bg:#f4f6fa;--card:#fff;--text:#0f172a;--muted:#667085;--line:#e4e7ee;--acc:#f5a800;--ink:#1a1400;--ok:#16a34a;--warn:#d97706;--bad:#dc2626;--blue:#2563eb}
+[data-theme=dark]{--bg:#0b1220;--card:#131c2e;--text:#e8ecf3;--muted:#98a3b8;--line:#22304a;--acc:#ffbf1f}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);font-size:15px;line-height:1.45}
+a{color:inherit;text-decoration:none}
+button,input,select,textarea{font:inherit;color:inherit}
+header{position:fixed;top:0;left:0;right:0;z-index:20;background:var(--card);border-bottom:1px solid var(--line);padding:calc(env(safe-area-inset-top) + 10px) 16px 10px;display:flex;align-items:center;justify-content:space-between}
+header h1{font-size:1.15rem}
+main{padding:calc(env(safe-area-inset-top) + 66px) 14px calc(env(safe-area-inset-bottom) + 84px)}
+nav.tabs{position:fixed;bottom:0;left:0;right:0;z-index:20;background:var(--card);border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs button{flex:1;background:none;border:0;padding:9px 0 7px;color:var(--muted);font-size:.7rem;position:relative}
+nav.tabs button i{display:block;font-style:normal;font-size:1.25rem}
+nav.tabs button.on{color:var(--text);font-weight:700}
+nav.tabs button.on i{filter:none}
+.dot{position:absolute;top:4px;left:56%;min-width:18px;height:18px;border-radius:9px;background:var(--bad);color:#fff;font-size:.68rem;display:grid;place-items:center;padding:0 4px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.stat b{display:block;font-size:1.7rem;line-height:1.1}
+.stat span{color:var(--muted);font-size:.82rem}
+.stat.hot b{color:var(--acc)}
+h2{font-size:1rem;margin:16px 2px 8px}
+.muted{color:var(--muted);font-size:.88rem}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1.5px solid var(--line);background:var(--card);border-radius:10px;padding:9px 13px;font-weight:600;cursor:pointer;font-size:.9rem}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:var(--ink)}
+.btn.wa{background:#25d366;border-color:#25d366;color:#fff}
+.btn.bad{color:var(--bad)}
+.btn.full{width:100%;padding:12px}
+.btn:disabled{opacity:.5}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.pill{font-size:.72rem;font-weight:700;padding:3px 9px;border-radius:99px;white-space:nowrap}
+.st-New{background:#fff1c2;color:#8a5a00}.st-Confirmed{background:#dcfce7;color:#166534}.st-Done{background:#e0e7ff;color:#3730a3}.st-Cancelled{background:#fee2e2;color:#991b1b}
+[data-theme=dark] .st-New{background:#4a3b0a;color:#ffd666}[data-theme=dark] .st-Confirmed{background:#14391f;color:#86efac}[data-theme=dark] .st-Done{background:#26275a;color:#c7d2fe}[data-theme=dark] .st-Cancelled{background:#4a1a1a;color:#fca5a5}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:8px;margin-bottom:6px}
+.chip{border:1.5px solid var(--line);background:var(--card);border-radius:99px;padding:6px 13px;font-size:.85rem;white-space:nowrap;cursor:pointer}
+.chip.on{background:var(--acc);border-color:var(--acc);color:var(--ink);font-weight:700}
+label{display:block;font-weight:600;font-size:.82rem;margin:12px 0 5px;color:var(--muted)}
+input,select,textarea{width:100%;padding:11px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg)}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--acc);border-color:transparent}
+textarea{min-height:84px;resize:vertical}
+.banner{background:var(--acc);color:var(--ink);border-radius:12px;padding:12px 14px;margin-bottom:12px;font-weight:600;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.banner .btn{background:#fff;border-color:#fff;color:#111}
+.warnbox{background:#fee2e2;color:#991b1b;border-radius:12px;padding:12px 14px;margin-bottom:12px;font-weight:600}
+.menu button{width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:8px;display:flex;justify-content:space-between;cursor:pointer}
+.empty{text-align:center;color:var(--muted);padding:28px 10px}
+.toast{pointer-events:none;position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 90px);transform:translateX(-50%);background:#111827;color:#fff;padding:10px 16px;border-radius:12px;z-index:50;max-width:88%;font-size:.9rem;display:none;text-align:center}
+.toast.err{background:var(--bad)}
+.spin{animation:sp 1s linear infinite;display:inline-block}@keyframes sp{to{transform:rotate(360deg)}}
+.login{max-width:400px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 50px) 22px 30px}
+.login h1{font-size:1.6rem;margin-bottom:4px}
+.logo{width:56px;height:56px;border-radius:16px;background:var(--acc);display:grid;place-items:center;font-size:1.8rem;margin-bottom:16px}
+.slotrow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-top:1px solid var(--line)}
+.slotrow:first-of-type{border-top:0}
+.erow{border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:10px;background:var(--card)}
+.erow input,.erow select,.erow textarea{margin-bottom:6px}
+.tot{font-size:1.2rem;font-weight:800;text-align:right;margin-top:10px}
+.menu .gt{font-size:.78rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin:18px 4px 8px}
+.menu button b{display:block}
+.menu button small{color:var(--muted);font-size:.8rem}
+.sty{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:2px solid var(--line);border-radius:12px;padding:12px;margin-bottom:8px;background:var(--card);cursor:pointer}
+.sty.on{border-color:var(--acc)}
+.sty .sw{display:flex}
+.sty .sw i{width:24px;height:24px;border-radius:50%;border:1px solid rgba(0,0,0,.2);margin-right:-6px}
+.sty .tick{margin-left:auto;font-weight:800;color:var(--acc)}
+.pg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.ph{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card)}
+.ph img{width:100%;height:110px;object-fit:cover;display:block;background:var(--line)}
+.ph .b{padding:8px}
+.ph input{padding:8px;margin-bottom:6px;font-size:.85rem}
+.logoPrev{width:64px;height:64px;border-radius:14px;object-fit:cover;background:var(--acc);display:grid;place-items:center;font-size:1.8rem;overflow:hidden}
+.logoPrev img{width:100%;height:100%;object-fit:cover}
+</script>
+<script type="text/plain" id="adm-js">
+/* Filled in automatically by the GitHub build. Left as-is when testing in a browser. */
+const BUILD = parseInt('__BUILD__') || 0;
+const REPO = '__REPO__';
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ls = {get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+let API = ls.get('api', ''), CR = ls.get('cr', null);   // the /exec link is typed into the app, never stored in code
+let S = {bookings:[],slots:[],settings:{},services:[],reviews:[],gallery:[],isDefault:false,loaded:false,update:null,busy:false};
+let ui = {tab:'home',sub:'',filter:'New',q:'',rows:[],est:{name:'',phone:'',gst:0,notes:'',items:[{d:'',q:1,r:''}]}};
+const ICONS = ['wiring','light','board','power','camera','bolt'];
+const LISTS = {
+  services:{sheet:'Services',title:'Services',cols:[['Name','Service name'],['Description','Short description'],['Price','Price, e.g. From Rs 150'],['Icon','',ICONS]]},
+  reviews:{sheet:'Reviews',title:'Reviews',cols:[['Name','Customer name'],['Text','Review text'],['Rating','Stars 1-5']]},
+  gallery:{sheet:'Gallery',title:'Work photos',cols:[['ImageURL','Photo link'],['Caption','Caption']]}
+};
+const STYLES=[['default','Modern Yellow','#f5a800','#0f172a','#f8f9fb'],['saffron','Saffron (traditional)','#e8590c','#3b1d0e','#fff7ec'],['royal','Royal Blue & Gold','#b8860b','#0e1a38','#f6f3ec'],['green','Green & Tricolour','#138808','#10311a','#f4faf4'],['bold','Bold Red','#d62828','#111111','#f5f5f5']];
+const DEF_BADGE='Licensed & Trusted Electrician';
+
+/* shrink a phone photo to a small JPEG (base64) before uploading */
+function shrink(file,maxSide,q){return new Promise((res,rej)=>{
+  const url=URL.createObjectURL(file), img=new Image();
+  img.onload=()=>{try{
+    let w=img.naturalWidth,h=img.naturalHeight; if(!w||!h) throw 0;
+    const sc=Math.min(1,maxSide/Math.max(w,h)); w=Math.round(w*sc); h=Math.round(h*sc);
+    const c=document.createElement('canvas'); c.width=w; c.height=h;
+    const x=c.getContext('2d'); x.fillStyle='#fff'; x.fillRect(0,0,w,h); x.drawImage(img,0,0,w,h);
+    URL.revokeObjectURL(url); res(c.toDataURL('image/jpeg',q).split(',')[1]);
+  }catch(e){rej(new Error('Could not read that photo'));}};
+  img.onerror=()=>{URL.revokeObjectURL(url);rej(new Error('Could not read that photo'));};
+  img.src=url;});}
+function galleryRows(){return (S.gallery||[]).map(r=>[String(r.ImageURL||''),String(r.Caption||'')]);}
+async function uploadPhotos(files){
+  if(!files.length||ui.up) return;
+  let ok=0;
+  for(let i=0;i<files.length;i++){
+    ui.up='Uploading photo '+(i+1)+' of '+files.length+'...'; render();
+    try{
+      const j=await api('uploadImage',{data:await shrink(files[i],1280,.8),kind:'gallery'});
+      const cur=ui.sub==='gallery'?ui.rows:galleryRows();
+      cur.push([j.url,'']);
+      const rows=cur.filter(r=>r[0].trim());
+      await api('saveRows',{sheet:'Gallery',rows});          // saved straight away, nothing is lost
+      S.gallery=rows.map(r=>({ImageURL:r[0],Caption:r[1]})); ok++;
+    }catch(e){toast(e.message,true);}
+  }
+  ui.up=''; render(); if(ok) toast(ok+(ok>1?' photos':' photo')+' added to your site');
+}
+async function uploadLogo(file){
+  if(!file||ui.up) return;
+  ui.up='Uploading logo...'; render();
+  try{
+    const j=await api('uploadImage',{data:await shrink(file,400,.85),kind:'logo'});
+    await api('saveSettings',{settings:{logoUrl:j.url}}); S.settings.logoUrl=j.url; toast('Logo saved');
+  }catch(e){toast(e.message,true);}
+  ui.up=''; render();
+}
+
+/* ---------- helpers ---------- */
+function toast(m,err){const t=$('toast');t.textContent=m;t.className='toast'+(err?' err':'');t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',err?4500:2600);}
+function ymd(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function today(){return ymd(new Date());}
+function fmtDay(s){const d=new Date(s+'T00:00:00');return isNaN(d)?s:d.toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short'});}
+function inr(n){n=Math.round(n*100)/100;return '₹'+n.toLocaleString('en-IN',{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2});}
+function p10(p){return String(p||'').replace(/\D/g,'').slice(-10);}
+function waLink(phone,text){const n=p10(phone);return 'https://'+'wa.me/'+(n?'91'+n:'')+'?text='+encodeURIComponent(text);}
+function ext(url){location.href=url;}
+function setTheme(){const t=ls.get('theme','auto');document.documentElement.setAttribute('data-theme',t==='auto'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):t);}
+setTheme();
+
+async function api(action, extra){
+  if(!API) throw new Error('Web app URL is not set');
+  const body = Object.assign({action, user:CR&&CR.u, pass:CR&&CR.p}, extra||{});
+  let r; try{ r = await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)}); }
+  catch(e){ throw new Error('No internet, or server not reachable'); }
+  let j; try{ j = await r.json(); } catch(e){ throw new Error('Bad reply from server. Check the web app URL.'); }
+  if(!j.ok) throw new Error(j.error||'Something went wrong');
+  return j;
+}
+
+/* ---------- notifications ---------- */
+function LN(){return window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.LocalNotifications;}
+async function askNotifPermission(){
+  try{ if(LN()){const r=await LN().requestPermissions();return r.display==='granted';}
+       if('Notification' in window){return (await Notification.requestPermission())==='granted';} }catch(e){}
+  return false;
+}
+async function notify(title,body){
+  try{
+    if(LN()) await LN().schedule({notifications:[{id:Math.floor(Math.random()*2e9),title,body,schedule:{at:new Date(Date.now()+400)}}]});
+    else if('Notification' in window&&Notification.permission==='granted') new Notification(title,{body});
+  }catch(e){}
+}
+function checkNew(){
+  const ids = S.bookings.map(b=>b.ID), seen = ls.get('seen',null);
+  if(seen===null){ls.set('seen',ids);return;}
+  const fresh = S.bookings.filter(b=>!seen.includes(b.ID)&&b.Status==='New');
+  if(fresh.length&&ls.get('notif',true)) fresh.slice(0,3).forEach(b=>notify('New booking: '+b.Name,b.Service+(b.Date?' · '+fmtDay(b.Date)+' '+b.Time:'')));
+  ls.set('seen',ids);
+}
+
+/* ---------- data ---------- */
+async function refresh(silent,poll){
+  if(S.busy) return; S.busy=true; if(!poll) render();
+  try{
+    const j = await api('adminData');
+    Object.assign(S,{bookings:j.bookings,slots:j.slots,settings:j.settings,services:j.services||[],reviews:j.reviews||[],gallery:j.gallery||[],loaded:true});
+    checkNew();
+  }catch(e){
+    if(/Wrong username/.test(e.message)){logout(true);toast('Login changed. Please sign in again.',true);S.busy=false;return;}
+    if(!silent) toast(e.message,true);
+  }
+  S.busy=false;
+  // a background refresh must not wipe a form the person is typing in
+  if(poll&&(ui.tab==='slots'||['site','account','look','alerts','gallery'].includes(ui.sub)||/INPUT|TEXTAREA|SELECT/.test((document.activeElement||{}).tagName||''))) return;
+  render();
+}
+async function checkUpdate(manual){
+  if(!BUILD||REPO.indexOf('__')>=0){ if(manual) toast('Update check works in the installed app'); return; }
+  try{
+    const r = await fetch('https://api.github.com/repos/'+REPO+'/releases/latest');
+    if(!r.ok) throw 0;
+    const j = await r.json(), n = parseInt(String(j.tag_name).replace(/\D/g,''))||0;
+    const a = (j.assets||[]).find(x=>/\.apk$/.test(x.name));
+    S.update = (n>BUILD&&a)?{n,url:a.browser_download_url}:null;
+    ls.set('lastUpd',Date.now());
+    if(manual) toast(S.update?'Update available: build '+n:'You have the latest version');
+  }catch(e){ if(manual) toast('Could not check for updates',true); }
+  render();
+}
+
+/* ---------- login ---------- */
+function loginView(){
+  return '<div class="login"><div class="logo">⚡</div><h1>Admin</h1><p class="muted">Sign in to manage bookings</p>'+
+  (API?'':'<label>Server link (the /exec link from Google Apps Script)</label><input id="lUrl" placeholder="https://script.google.com/macros/s/.../exec" autocapitalize="off">')+
+  '<label>Username</label><input id="lUser" autocapitalize="off" autocomplete="username" value="'+esc(ls.get('lastUser',''))+'">'+
+  '<label>Password</label><input id="lPass" type="password" autocomplete="current-password">'+
+  '<button class="btn pri full" style="margin-top:18px" data-a="login" id="lBtn">Sign in</button>'+
+  (API?'<p class="muted" style="margin-top:14px;text-align:center" data-a="changeUrl">Change server URL</p>':'')+
+  '<p class="muted" style="margin-top:20px;text-align:center">First time? Username <b>admin</b>, password <b>admin123</b></p></div>';
+}
+async function doLogin(){
+  const u=($('lUser').value||'').trim(), p=$('lPass').value;
+  if($('lUrl')){const v=$('lUrl').value.trim(); if(!/^https:\/\/script\.google\.com\/.+/.test(v)){toast('Paste the full web app URL',true);return;} API=v; ls.set('api',v);}
+  if(!u||!p){toast('Enter username and password',true);return;}
+  const b=$('lBtn'); b.disabled=true; b.textContent='Signing in...';
+  CR={u,p};
+  try{
+    const j=await api('login');
+    ls.set('cr',CR); ls.set('lastUser',u); S.isDefault=!!j.isDefault;
+    if(ls.get('notif',true)&&!ls.get('askedNotif',false)){ls.set('askedNotif',true);askNotifPermission();}
+    ui.tab='home'; await refresh(); startPolling(); checkUpdate();
+    if(S.isDefault){toast('Please change the default password',true);}
+  }catch(e){ CR=null; toast(e.message,true); b.disabled=false; b.textContent='Sign in'; }
+}
+function logout(silent){
+  CR=null; ls.del('cr'); stopPolling(); S.loaded=false; ui.sub=''; render();
+}
+
+/* ---------- polling ---------- */
+let pollT=null;
+function startPolling(){stopPolling();pollT=setInterval(()=>refresh(true,true),60000);}
+function stopPolling(){clearInterval(pollT);pollT=null;}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&CR)refresh(true,true);});
+
+/* ---------- views ---------- */
+function bookingWhen(b){return b.Date?fmtDay(b.Date)+' · '+b.Time:'No slot (enquiry)';}
+function waMsg(b){
+  const biz=S.settings.businessName||'us', when=b.Date?fmtDay(b.Date)+', '+b.Time:'';
+  if(b.Status==='Confirmed') return 'Hello '+b.Name+', your booking '+b.ID+' for '+b.Service+(when?' on '+when:'')+' is confirmed. We will reach you at the scheduled time. - '+biz;
+  if(b.Status==='Done') return 'Hello '+b.Name+', thank you for choosing '+biz+'. Call us anytime for any electrical work.';
+  if(b.Status==='Cancelled') return 'Hello '+b.Name+', your booking '+b.ID+' has been cancelled. Please contact us to rebook. - '+biz;
+  return 'Hello '+b.Name+', we received your request for '+b.Service+(when?' ('+when+')':'')+'. We will confirm shortly. - '+biz;
+}
+function bookingCard(b){
+  const st=b.Status||'New', ph=p10(b.Phone);
+  return '<div class="card"><div class="top"><b>'+esc(b.Name)+'</b><span class="pill st-'+esc(st)+'">'+esc(st)+'</span></div>'+
+  '<div class="muted">'+esc(b.Service)+' · '+esc(bookingWhen(b))+'</div>'+
+  (b.Address?'<div class="muted">📍 '+esc(b.Address)+'</div>':'')+
+  (b.Notes?'<div class="muted">📝 '+esc(b.Notes)+'</div>':'')+
+  '<div class="muted">'+esc(ph)+' · '+esc(b.ID)+'</div>'+
+  '<div class="row"><a class="btn" href="tel:'+ph+'">📞 Call</a>'+
+  '<button class="btn wa" data-a="wa" data-id="'+esc(b.ID)+'">WhatsApp</button>'+
+  '<button class="btn" data-a="estFor" data-id="'+esc(b.ID)+'">Estimate</button></div>'+
+  '<div class="row">'+
+  (st==='New'?'<button class="btn pri" data-a="status" data-s="Confirmed" data-id="'+esc(b.ID)+'">Confirm</button>':'')+
+  (st==='Confirmed'?'<button class="btn pri" data-a="status" data-s="Done" data-id="'+esc(b.ID)+'">Mark done</button>':'')+
+  (st==='New'||st==='Confirmed'?'<button class="btn bad" data-a="status" data-s="Cancelled" data-id="'+esc(b.ID)+'">Cancel</button>':'')+
+  (st==='Cancelled'||st==='Done'?'<button class="btn" data-a="status" data-s="New" data-id="'+esc(b.ID)+'">Reopen</button>':'')+
+  '</div></div>';
+}
+function homeView(){
+  const td=today(), B=S.bookings;
+  const nNew=B.filter(b=>b.Status==='New').length;
+  const todays=B.filter(b=>b.Date===td&&(b.Status==='Confirmed'||b.Status==='New'));
+  const upcoming=B.filter(b=>b.Status==='Confirmed'&&b.Date>td).sort((a,b)=>a.Date.localeCompare(b.Date)).slice(0,5);
+  const wk=ymd(new Date(Date.now()+7*864e5));
+  const openSlots=S.slots.filter(s=>s.status==='Open'&&s.date>=td&&s.date<=wk&&Number(s.booked)<Number(s.capacity)).length;
+  let h='';
+  if(S.isDefault) h+='<div class="warnbox">You are using the default password. Change it in More → Account.</div>';
+  if(S.update) h+='<div class="banner"><span>Update available (build '+S.update.n+')</span><button class="btn" data-a="doUpdate">Download</button></div>';
+  h+='<div class="grid2"><div class="stat hot"><b>'+nNew+'</b><span>New enquiries</span></div><div class="stat"><b>'+todays.length+'</b><span>Jobs today</span></div>'+
+     '<div class="stat"><b>'+B.filter(b=>b.Status==='Confirmed').length+'</b><span>Confirmed</span></div><div class="stat"><b>'+openSlots+'</b><span>Open slots (7 days)</span></div></div>';
+  h+='<h2>Today</h2>'+(todays.length?todays.map(bookingCard).join(''):'<div class="card empty">No jobs today</div>');
+  h+='<h2>Coming up</h2>'+(upcoming.length?upcoming.map(bookingCard).join(''):'<div class="card empty">Nothing confirmed ahead</div>');
+  h+='<div class="row"><button class="btn pri" data-a="tab" data-t="slots">+ Add slots</button><button class="btn" data-a="tab" data-t="estimate">New estimate</button></div>';
+  return h;
+}
+function bookingsView(){
+  const f=ui.filter, q=ui.q.toLowerCase();
+  const cnt=s=>S.bookings.filter(b=>(b.Status||'New')===s).length;
+  let list=S.bookings.filter(b=>(f==='All'||(b.Status||'New')===f)&&(!q||(b.Name+' '+b.Phone+' '+b.Service+' '+b.ID).toLowerCase().includes(q)));
+  return '<input id="srch" placeholder="Search name, phone, service" value="'+esc(ui.q)+'" data-i="q" style="margin-bottom:10px">'+
+  '<div class="chips">'+['New','Confirmed','Done','Cancelled','All'].map(s=>'<button class="chip'+(f===s?' on':'')+'" data-a="filter" data-f="'+s+'">'+s+(s!=='All'?' '+cnt(s):'')+'</button>').join('')+'</div>'+
+  (list.length?list.map(bookingCard).join(''):'<div class="card empty">Nothing here</div>');
+}
+function slotsView(){
+  const td=today(), tom=ymd(new Date(Date.now()+864e5));
+  const by={}; S.slots.filter(s=>s.date>=td).forEach(s=>(by[s.date]=by[s.date]||[]).push(s));
+  const days=Object.keys(by).sort();
+  let h='<div class="card"><b>Add slots</b><label>Start date</label><input type="date" id="sDate" value="'+tom+'" min="'+td+'">'+
+   '<label>For how many days</label><input type="number" id="sDays" value="1" min="1" max="30">'+
+   '<label>Time windows (one per line)</label><textarea id="sTimes">9 AM - 11 AM\n11 AM - 1 PM\n3 PM - 5 PM</textarea>'+
+   '<label>Jobs per window</label><input type="number" id="sCap" value="2" min="1" max="20">'+
+   '<button class="btn pri full" style="margin-top:14px" data-a="addSlots">Add slots</button></div>';
+  h+='<h2>Upcoming slots</h2>';
+  h+=days.length?days.map(d=>'<div class="card"><b>'+esc(fmtDay(d))+'</b>'+by[d].map(s=>
+    '<div class="slotrow"><div><div>'+esc(s.time)+'</div><div class="muted">'+s.booked+' of '+s.capacity+' booked · '+(s.status==='Open'?'Open':'Closed')+'</div></div>'+
+    '<div><button class="btn" data-a="slotCap" data-row="'+s.row+'" data-cap="'+s.capacity+'">Limit</button> <button class="btn" data-a="slotToggle" data-row="'+s.row+'" data-s="'+(s.status==='Open'?'Closed':'Open')+'">'+(s.status==='Open'?'Close':'Open')+'</button></div></div>').join('')+'</div>').join(''):'<div class="card empty">No upcoming slots. Add some above.</div>';
+  return h;
+}
+function estCalc(){
+  const e=ui.est; let sub=0; e.items.forEach(i=>sub+=(Number(i.q)||0)*(Number(i.r)||0));
+  const gst=sub*(Number(e.gst)||0)/100; return {sub,gst,total:sub+gst};
+}
+function estText(){
+  const e=ui.est, c=estCalc(), biz=S.settings.businessName||'Estimate';
+  let t='*Estimate - '+biz+'*\n'+(e.name?'For: '+e.name+'\n':'')+'\n';
+  e.items.filter(i=>i.d||i.r).forEach((i,n)=>{t+=(n+1)+'. '+(i.d||'Item')+' - '+(Number(i.q)||0)+' x '+inr(Number(i.r)||0)+' = '+inr((Number(i.q)||0)*(Number(i.r)||0))+'\n';});
+  t+='\nSubtotal: '+inr(c.sub)+'\n'; if(Number(e.gst)) t+='GST '+e.gst+'%: '+inr(c.gst)+'\n';
+  t+='*Total: '+inr(c.total)+'*\n'; if(e.notes) t+='\n'+e.notes+'\n'; t+='\nValid for 7 days.'+(S.settings.phone?' Call '+S.settings.phone+'.':'');
+  return t;
+}
+function estimateView(){
+  const e=ui.est;
+  let h='<div class="card"><label style="margin-top:0">Customer name</label><input data-i="est.name" value="'+esc(e.name)+'"><label>Customer mobile</label><input data-i="est.phone" type="tel" inputmode="numeric" value="'+esc(e.phone)+'"></div>';
+  h+=e.items.map((i,n)=>'<div class="erow"><input placeholder="Item / work" data-i="est.item.'+n+'.d" value="'+esc(i.d)+'"><div style="display:flex;gap:8px"><input type="number" inputmode="decimal" placeholder="Qty" data-i="est.item.'+n+'.q" value="'+esc(i.q)+'"><input type="number" inputmode="decimal" placeholder="Rate" data-i="est.item.'+n+'.r" value="'+esc(i.r)+'"></div>'+(e.items.length>1?'<button class="btn bad" data-a="estDel" data-n="'+n+'">Remove</button>':'')+'</div>').join('');
+  h+='<button class="btn" data-a="estAdd">+ Add item</button><div class="card" style="margin-top:12px"><label style="margin-top:0">GST % (0 for none)</label><input type="number" inputmode="decimal" data-i="est.gst" value="'+esc(e.gst)+'"><label>Notes</label><input data-i="est.notes" value="'+esc(e.notes)+'" placeholder="e.g. Material included"><div class="tot" id="estTot"></div></div>';
+  h+='<div class="row"><button class="btn wa" data-a="estWa">WhatsApp</button><button class="btn" data-a="estSms">SMS</button><button class="btn" data-a="estCopy">Copy</button><button class="btn bad" data-a="estClear">Clear</button></div>';
+  return h;
+}
+const MENU=[
+  ['Website',[['site','🏪','Business & contact','Name, phone number, logo, address'],['look','🎨','Look & style','Colours, Hindi, offer banner, badge'],['services','🛠','Services','What you offer and prices'],['gallery','🖼','Work photos','Upload from your phone'],['reviews','⭐','Reviews','What customers say']]],
+  ['Alerts & login',[['alerts','🔔','Alerts','Booking email and notifications'],['account','🔒','Login & password','Change username or password']]],
+  ['App',[['app','⚙','App settings','Theme, updates, server link']]]
+];
+function moreView(){
+  const site=String(S.settings.siteUrl||'').trim();
+  return (S.update?'<div class="banner"><span>Update available (build '+S.update.n+')</span><button class="btn" data-a="doUpdate">Download</button></div>':'')+
+   (/^https?:\/\//.test(site)?'<button class="btn full" data-a="openSite">🌐 Open my website</button>':'')+
+   '<div class="menu">'+MENU.map(g=>'<div class="gt">'+g[0]+'</div>'+g[1].map(x=>'<button data-a="sub" data-s="'+x[0]+'"><span><b>'+x[1]+' '+x[2]+'</b><small>'+x[3]+'</small></span><span>›</span></button>').join('')).join('')+'</div>'+
+   '<button class="btn bad full" style="margin-top:8px" data-a="logout">Sign out</button><p class="muted" style="text-align:center;margin-top:14px">'+(BUILD?'Build '+BUILD:'Dev build')+'</p>';
+}
+const SITE_FIELDS=[['businessName','Business name'],['tagline','Tagline (one line under the name)'],['phone','Phone number (shown on site, used by the Call button)'],['whatsapp','WhatsApp number (leave empty to use the phone number)'],['email','Contact email shown on site (optional)'],['address','Address / service area'],['hours','Working hours'],['experience','Years of experience'],['jobsDone','Jobs completed'],['siteUrl','Your website link, e.g. https://yourname.in']];
+function subView(){
+  const s=ui.sub;
+  const upBar=ui.up?'<div class="banner"><span>'+esc(ui.up)+'</span></div>':'';
+  if(s==='site'){
+    const lg=String(S.settings.logoUrl||'');
+    return upBar+'<div class="card"><b>Logo</b><p class="muted">Shown at the top of your site. A square picture works best.</p><div style="display:flex;align-items:center;gap:14px;margin-top:10px"><div class="logoPrev">'+(/^https:\/\//.test(lg)?'<img src="'+esc(lg)+'" alt="">':'⚡')+'</div><div class="row" style="margin:0"><button class="btn" data-a="logoUp">'+(lg?'Change':'Upload')+'</button>'+(lg?'<button class="btn bad" data-a="logoDel">Remove</button>':'')+'</div></div></div>'+
+     '<div class="card">'+SITE_FIELDS.map((f,i)=>'<label'+(i?'':' style="margin-top:0"')+'>'+f[1]+'</label><input id="sf_'+f[0]+'"'+(f[0]==='phone'||f[0]==='whatsapp'?' type="tel" inputmode="numeric"':'')+' value="'+esc(S.settings[f[0]]||'')+'">').join('')+'<button class="btn pri full" style="margin-top:16px" data-a="saveSite">Save</button></div><p class="muted">Changes show on your website the next time it loads.</p>';
+  }
+  if(s==='look'){
+    const L=ui.look;
+    return '<div class="muted" style="margin:0 2px 10px">Pick a look for your website. Visitors can still switch between light and dark.</div>'+
+     STYLES.map(x=>'<button class="sty'+(L.style===x[0]?' on':'')+'" data-a="pickStyle" data-v="'+x[0]+'"><span class="sw"><i style="background:'+x[2]+'"></i><i style="background:'+x[3]+'"></i><i style="background:'+x[4]+'"></i></span><span><b>'+x[1]+'</b></span>'+(L.style===x[0]?'<span class="tick">✓</span>':'')+'</button>').join('')+
+     '<div class="card"><b>Your own colour</b><p class="muted">Optional. Changes the main colour of buttons and highlights so your site is different from everyone else\'s.</p><div style="display:flex;align-items:center;gap:12px;margin-top:8px"><input type="color" data-i="look.accent" value="'+esc(/^#[0-9a-f]{6}$/i.test(L.accent)?L.accent:(STYLES.find(x=>x[0]===L.style)||STYLES[0])[2])+'" style="width:64px;height:44px;padding:2px"><span class="muted">'+(L.accent?'Using your colour':'Using the style colour')+'</span>'+(L.accent?'<button class="btn" data-a="resetAccent">Reset</button>':'')+'</div></div>'+
+     '<div class="card"><b>Hindi labels</b><p class="muted">Adds small Hindi text under headings and buttons.</p><div class="row"><button class="btn'+(L.hindi?' pri':'')+'" data-a="toggleHi">'+(L.hindi?'On':'Off')+'</button></div></div>'+
+     '<div class="card"><label style="margin-top:0">Small label above the heading</label><input data-i="look.badge" value="'+esc(L.badge)+'" placeholder="e.g. '+DEF_BADGE+'"><p class="muted" style="margin-top:6px">Leave empty to hide it (for example if you do not want to show &quot;Licensed&quot;).</p><div class="row"><button class="btn" data-a="hideBadge">Hide label</button><button class="btn" data-a="resetBadge">Use default text</button></div>'+
+     '<label>Offer banner at the very top (empty = hidden)</label><input data-i="look.notice" value="'+esc(L.notice)+'" placeholder="e.g. Diwali offer: free safety check on every booking">'+
+     '<label>Highlights under the heading (comma separated, up to 6)</label><input data-i="look.chips" value="'+esc(L.chips)+'" placeholder="UPI accepted, Cash accepted, Bill given">'+
+     '<button class="btn pri full" style="margin-top:16px" data-a="saveLook">Save look</button></div>'+
+     '<p class="muted">After saving, open your website and pull down to reload it.</p>';
+  }
+  if(s==='alerts'){
+    const nf=ls.get('notif',true);
+    return '<div class="card"><b>Booking email</b><p class="muted">Every new booking is emailed here, even when the app is closed.</p><label>Your email</label><input id="al_email" type="email" autocapitalize="off" value="'+esc(S.settings.notifyEmail||'')+'" placeholder="you@gmail.com"><div class="row"><button class="btn pri" data-a="saveAlerts">Save</button><button class="btn" data-a="testEmail">Send test email</button></div><p class="muted" style="margin-top:8px">Save first, then send the test. The email comes from your own Google account.</p></div>'+
+     '<div class="card"><b>Phone notifications</b><p class="muted">A pop-up on this phone when a new booking is found (works while the app is open or recently used).</p><div class="row"><button class="btn'+(nf?' pri':'')+'" data-a="notifToggle">'+(nf?'On':'Off')+'</button><button class="btn" data-a="notifTest">Send test</button></div></div>';
+  }
+  if(s==='gallery'){
+    const n=ui.rows.length;
+    return upBar+'<div class="card"><b>Add photos of your work</b><p class="muted">Photos are made small automatically and kept in your Google Drive. They appear on your site as soon as they are added.</p><div class="row"><button class="btn pri" data-a="photoGal">🖼 Choose photos</button><button class="btn" data-a="photoCam">📷 Take photo</button></div></div>'+
+     (n?'<div class="pg">'+ui.rows.map((r,i)=>'<div class="ph"><img loading="lazy" src="'+esc(r[0])+'" alt=""><div class="b"><input placeholder="Caption (optional)" maxlength="80" data-i="row.'+i+'.1" value="'+esc(r[1])+'"><button class="btn bad" style="width:100%;padding:6px" data-a="rowDel" data-n="'+i+'">Remove</button></div></div>').join('')+'</div><button class="btn pri full" data-a="rowSave">Save captions and removals</button><p class="muted" style="margin-top:10px">Removing a photo only takes it off the site. The file stays in your Drive.</p>':'<div class="card empty">No photos yet.</div>');
+  }
+  if(LISTS[s]){
+    const L=LISTS[s];
+    return ui.rows.map((r,n)=>'<div class="erow">'+L.cols.map((c,ci)=>c[2]?'<select data-i="row.'+n+'.'+ci+'">'+c[2].map(o=>'<option'+(r[ci]===o?' selected':'')+'>'+o+'</option>').join('')+'</select>':'<input placeholder="'+esc(c[1])+'" data-i="row.'+n+'.'+ci+'" value="'+esc(r[ci])+'">').join('')+'<button class="btn bad" data-a="rowDel" data-n="'+n+'">Remove</button></div>').join('')+
+     '<div class="row"><button class="btn" data-a="rowAdd">+ Add</button><button class="btn pri" data-a="rowSave">Save</button></div>';
+  }
+  if(s==='account') return (S.isDefault?'<div class="warnbox">Default password in use. Please change it.</div>':'')+'<div class="card"><label style="margin-top:0">Current password</label><input id="aOld" type="password"><label>New username</label><input id="aUser" autocapitalize="off" value="'+esc(CR&&CR.u)+'"><label>New password (6+ characters)</label><input id="aNew" type="password"><label>Repeat new password</label><input id="aNew2" type="password"><button class="btn pri full" style="margin-top:16px" data-a="saveAcc">Change login</button></div>';
+  if(s==='app'){
+    const th=ls.get('theme','auto');
+    return '<div class="card"><b>Theme</b><div class="row">'+['auto','light','dark'].map(t=>'<button class="btn'+(th===t?' pri':'')+'" data-a="theme" data-t="'+t+'">'+t+'</button>').join('')+'</div></div>'+
+     '<div class="card"><b>Updates</b><p class="muted">'+(BUILD?'You have build '+BUILD+'.':'Dev build.')+'</p><div class="row"><button class="btn" data-a="chkUpd" id="chkBtn">Check for updates</button></div></div>'+
+     '<div class="card"><b>Server</b><p class="muted" style="word-break:break-all">'+esc(API)+'</p><div class="row"><button class="btn" data-a="changeUrl2">Change URL</button></div></div>';
+  }
+  return '';
+}
+const TITLES={home:'Dashboard',bookings:'Bookings',slots:'Slots',estimate:'Estimate',more:'More'};
+function render(onlySpin){
+  const root=$('root');
+  if(!CR){root.innerHTML=loginView();return;}
+  const sub=ui.sub, nNew=S.bookings.filter(b=>b.Status==='New').length;
+  const title=sub?((LISTS[sub]&&LISTS[sub].title)||{site:'Business & contact',look:'Look & style',alerts:'Alerts',account:'Login & password',app:'App settings'}[sub]):TITLES[ui.tab];
+  const focus=document.activeElement&&document.activeElement.id;
+  let body = sub?subView():({home:homeView,bookings:bookingsView,slots:slotsView,estimate:estimateView,more:moreView}[ui.tab])();
+  if(!S.loaded&&!sub) body='<div class="empty">Loading...</div>';
+  const tabs=[['home','🏠','Home'],['bookings','📋','Bookings'],['slots','📅','Slots'],['estimate','🧾','Estimate'],['more','☰','More']];
+  root.innerHTML='<header><h1>'+(sub?'<span data-a="back" style="cursor:pointer">‹ </span>':'')+esc(title)+'</h1><button class="btn" data-a="refresh">'+(S.busy?'<span class="spin">↻</span>':'↻')+'</button></header><main>'+body+'</main>'+
+   '<nav class="tabs">'+tabs.map(t=>'<button class="'+(ui.tab===t[0]&&!sub?'on':'')+'" data-a="tab" data-t="'+t[0]+'"><i>'+t[1]+'</i>'+t[2]+(t[0]==='bookings'&&nNew?'<span class="dot">'+nNew+'</span>':'')+'</button>').join('')+'</nav>';
+  if(ui.tab==='estimate'&&!sub) updEstTot();
+  if(focus==='srch'){const el=$('srch');if(el){el.focus();el.setSelectionRange(el.value.length,el.value.length);}}
+}
+function updEstTot(){const el=$('estTot');if(el)el.textContent='Total '+inr(estCalc().total);}
+
+/* ---------- actions ---------- */
+function goSub(s){history.pushState({s},'');ui.sub=s;
+  if(LISTS[s]){ui.rows=(S[s]||[]).map(r=>LISTS[s].cols.map(c=>String(r[c[0]]==null?'':r[c[0]])));if(!ui.rows.length&&s!=='gallery')ui.rows=[LISTS[s].cols.map(()=>'')];}
+  if(s==='look'){const st=S.settings;ui.look={style:STYLES.some(x=>x[0]===st.style)?st.style:'default',hindi:st.hindi==='on',badge:st.badge===undefined?DEF_BADGE:String(st.badge),notice:String(st.notice||''),chips:String(st.chips||''),accent:String(st.accent||'')};}
+  render();scrollTo(0,0);}
+window.addEventListener('popstate',()=>{ui.sub='';render();});
+const A={
+  login:doLogin,
+  changeUrl(){API='';ls.del('api');render();},
+  changeUrl2(){const v=prompt('Web app URL',API);if(v&&/^https:\/\/script\.google\.com\/.+/.test(v.trim())){API=v.trim();ls.set('api',API);toast('Saved');refresh();}},
+  logout(){if(confirm('Sign out?'))logout();},
+  refresh(){refresh();checkUpdate();},
+  tab(t){ui.sub='';ui.tab=t.dataset.t;render();scrollTo(0,0);},
+  back(){history.back();},
+  sub(t){goSub(t.dataset.s);},
+  filter(t){ui.filter=t.dataset.f;render();},
+  doUpdate(){if(S.update)ext(S.update.url);},
+  chkUpd(){checkUpdate(true);},
+  wa(t){const b=S.bookings.find(x=>x.ID===t.dataset.id);if(b)ext(waLink(b.Phone,waMsg(b)));},
+  async status(t){
+    const id=t.dataset.id,st=t.dataset.s,b=S.bookings.find(x=>x.ID===id); if(!b)return;
+    if(st==='Cancelled'&&!confirm('Cancel this booking? The slot will be freed.'))return;
+    t.disabled=true;
+    try{await api('setStatus',{id,status:st});b.Status=st;render();
+      if(st==='Confirmed'){toast('Confirmed. Opening WhatsApp...');setTimeout(()=>ext(waLink(b.Phone,waMsg(b))),700);}else toast('Marked '+st);
+      refresh(true);
+    }catch(e){toast(e.message,true);t.disabled=false;}
+  },
+  estFor(t){const b=S.bookings.find(x=>x.ID===t.dataset.id);if(b){ui.est.name=b.Name;ui.est.phone=p10(b.Phone);ui.sub='';ui.tab='estimate';render();scrollTo(0,0);}},
+  estAdd(){ui.est.items.push({d:'',q:1,r:''});render();},
+  estDel(t){ui.est.items.splice(Number(t.dataset.n),1);render();},
+  estWa(){ext(waLink(ui.est.phone,estText()));},
+  estSms(){const p=p10(ui.est.phone);ext('sms:'+(p||'')+'?body='+encodeURIComponent(estText()));},
+  async estCopy(){try{await navigator.clipboard.writeText(estText());toast('Copied');}catch(e){toast('Could not copy',true);}},
+  estClear(){if(confirm('Clear this estimate?')){ui.est={name:'',phone:'',gst:0,notes:'',items:[{d:'',q:1,r:''}]};render();}},
+  async addSlots(t){
+    const date=$('sDate').value,days=Math.min(30,Math.max(1,parseInt($('sDays').value)||1)),cap=Math.max(1,parseInt($('sCap').value)||1);
+    const times=$('sTimes').value.split('\n').map(x=>x.trim()).filter(Boolean);
+    if(!date||!times.length){toast('Enter a date and at least one time',true);return;}
+    t.disabled=true;t.textContent='Adding...';
+    try{const d0=new Date(date+'T00:00:00');
+      for(let i=0;i<days;i++){const d=new Date(d0);d.setDate(d0.getDate()+i);await api('addSlots',{date:ymd(d),times,capacity:cap});}
+      toast('Added '+days*times.length+' slots');await refresh(true);
+    }catch(e){toast(e.message,true);}
+    t.disabled=false;t.textContent='Add slots';render();
+  },
+  async slotToggle(t){try{await api('setSlot',{row:Number(t.dataset.row),status:t.dataset.s});await refresh(true);}catch(e){toast(e.message,true);}},
+  async slotCap(t){const v=prompt('How many jobs in this window?',t.dataset.cap);if(!v)return;const n=parseInt(v);if(!(n>=1)){toast('Enter a number',true);return;}
+    try{await api('setSlot',{row:Number(t.dataset.row),capacity:n});await refresh(true);}catch(e){toast(e.message,true);}},
+  async saveSite(t){const o={};SITE_FIELDS.forEach(f=>o[f[0]]=$('sf_'+f[0]).value.trim());
+    const ph=p10(o.phone);
+    if(!/^[6-9]\d{9}$/.test(ph)){toast('Enter a valid 10-digit mobile number as the phone number',true);return;}
+    o.phone=ph;
+    if(o.whatsapp){const w=p10(o.whatsapp);if(!/^[6-9]\d{9}$/.test(w)){toast('WhatsApp must be a 10-digit mobile number, or leave it empty',true);return;}o.whatsapp=w;}
+    if(o.email&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(o.email)){toast('Contact email does not look right',true);return;}
+    if(o.siteUrl&&!/^https?:\/\//i.test(o.siteUrl))o.siteUrl='https://'+o.siteUrl;
+    t.disabled=true;try{await api('saveSettings',{settings:o});Object.assign(S.settings,o);toast('Saved');render();}catch(e){toast(e.message,true);t.disabled=false;}},
+  logoUp(){$('fileLogo').click();},
+  async logoDel(){if(!confirm('Remove the logo?'))return;try{await api('saveSettings',{settings:{logoUrl:''}});S.settings.logoUrl='';render();toast('Logo removed');}catch(e){toast(e.message,true);}},
+  photoGal(){$('fileGal').click();},
+  photoCam(){$('fileCam').click();},
+  openSite(){const u=String(S.settings.siteUrl||'').trim();if(/^https?:\/\//.test(u))ext(u);},
+  pickStyle(t){ui.look.style=t.dataset.v;render();},
+  toggleHi(){ui.look.hindi=!ui.look.hindi;render();},
+  hideBadge(){ui.look.badge='';render();},
+  resetBadge(){ui.look.badge=DEF_BADGE;render();},
+  resetAccent(){ui.look.accent='';render();},
+  async saveLook(t){const L=ui.look;t.disabled=true;
+    try{const o={style:L.style,hindi:L.hindi?'on':'off',badge:L.badge.trim(),notice:L.notice.trim(),chips:L.chips.trim(),accent:/^#[0-9a-f]{6}$/i.test(L.accent)?L.accent:''};
+      await api('saveSettings',{settings:o});Object.assign(S.settings,o);toast('Saved. Reload your website to see it.');}
+    catch(e){toast(e.message,true);}t.disabled=false;},
+  async saveAlerts(t){const v=$('al_email').value.trim();
+    if(v&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)){toast('That email does not look right',true);return;}
+    t.disabled=true;try{await api('saveSettings',{settings:{notifyEmail:v}});S.settings.notifyEmail=v;toast(v?'Saved':'Email alerts turned off');}catch(e){toast(e.message,true);}t.disabled=false;},
+  async testEmail(t){if(!String(S.settings.notifyEmail||'').trim()){toast('Save your email first',true);return;}
+    t.disabled=true;t.textContent='Sending...';
+    try{await api('testEmail');toast('Test email sent. Check your inbox and spam folder.');}catch(e){toast(e.message,true);}
+    t.disabled=false;t.textContent='Send test email';},
+  rowAdd(){ui.rows.push(LISTS[ui.sub].cols.map(c=>c[2]?c[2][0]:(c[0]==='Rating'?'5':'')));render();},
+  rowDel(t){ui.rows.splice(Number(t.dataset.n),1);render();},
+  async rowSave(t){const L=LISTS[ui.sub];const rows=ui.rows.filter(r=>r[0].trim()||r[1].trim());
+    t.disabled=true;try{await api('saveRows',{sheet:L.sheet,rows});S[ui.sub]=rows.map(r=>{const o={};L.cols.forEach((c,i)=>o[c[0]]=r[i]);return o;});toast('Saved');}catch(e){toast(e.message,true);}t.disabled=false;},
+  async saveAcc(t){
+    const old=$('aOld').value,nu=$('aUser').value.trim(),np=$('aNew').value,np2=$('aNew2').value;
+    if(old!==(CR&&CR.p)){toast('Current password is wrong',true);return;}
+    if(nu.length<3||np.length<6){toast('Username 3+ and password 6+ characters',true);return;}
+    if(np!==np2){toast('New passwords do not match',true);return;}
+    t.disabled=true;
+    try{await api('changeLogin',{newUser:nu,newPass:np});CR={u:nu,p:np};ls.set('cr',CR);ls.set('lastUser',nu);S.isDefault=false;toast('Login changed');history.back();}
+    catch(e){toast(e.message,true);t.disabled=false;}
+  },
+  async notifToggle(){const on=!ls.get('notif',true);ls.set('notif',on);if(on)await askNotifPermission();render();},
+  async notifTest(){const ok=await askNotifPermission();if(!ok){toast('Notifications are blocked. Allow them in phone settings.',true);return;}notify('Test','Notifications are working');toast('Test sent');},
+  theme(t){ls.set('theme',t.dataset.t);setTheme();render();}
+};
+document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t)return;const f=A[t.dataset.a];if(f)f(t);});
+['fileGal','fileCam'].forEach(id=>$(id).addEventListener('change',e=>{const f=[...e.target.files];e.target.value='';uploadPhotos(f);}));
+$('fileLogo').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';uploadLogo(f);});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.target.id==='lPass'||e.target.id==='lUser'||e.target.id==='lUrl'))doLogin();});
+document.addEventListener('input',e=>{
+  const k=e.target.dataset&&e.target.dataset.i; if(!k)return;
+  const v=e.target.value, p=k.split('.');
+  if(k==='q'){ui.q=v;render();return;}
+  if(p[0]==='est'){ if(p[1]==='item')ui.est.items[Number(p[2])][p[3]]=v; else ui.est[p[1]]=v; updEstTot(); }
+  else if(p[0]==='row'){ ui.rows[Number(p[1])][Number(p[2])]=v; }
+  else if(p[0]==='look'){ ui.look[p[1]]=v; }
+});
+
+/* ---------- start ---------- */
+render();
+if(CR){ refresh(); startPolling(); checkUpdate(); }
+</script>
+<!-- ADMIN-END -->
+<script src="config.js"></script>
 <script>
-/* ===== CONFIG: paste your Apps Script web app URL here ===== */
-const API_URL = 'https://script.google.com/macros/s/AKfycbyxP-XtFUy_uATekzGlUBdAHni0O5RBBUodxRsQ-SOgTxRRusboXkjIA7WPkfMQYZFWDg/exec';
+(function(){
+if(window.__APP){
+  /* Running inside the Android app: replace this page with the admin app */
+  var css=document.getElementById('adm-css').textContent, js=document.getElementById('adm-js').textContent;
+  document.documentElement.className='';
+  document.documentElement.innerHTML='<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Electrician Admin</title><meta name="theme-color" content="#f5a800"><style>'+css+'</style></head><body>'+'<div id="root"></div> <div class="toast" id="toast"></div> <input type="file" id="fileGal" accept="image/*" multiple hidden> <input type="file" id="fileCam" accept="image/*" capture="environment" hidden> <input type="file" id="fileLogo" accept="image/*" hidden>'+'</body>';
+  var s=document.createElement('script'); s.textContent=js; document.body.appendChild(s);
+  return;
+}
+
+/* The Apps Script web app URL lives in config.js (one line, never needs touching again) */
+const API_URL = window.SITE_API || '';
 
 /* Placeholder content, used until API_URL is set or if it fails to load */
 const DEFAULTS = {
-  settings:{businessName:'Your Business Name',tagline:'Safe, reliable electrical work for your home and shop',phone:'9999999999',whatsapp:'919999999999',address:'Your Area, Your City',hours:'Mon-Sat, 9 AM - 7 PM',experience:'10',jobsDone:'500'},
+  settings:{businessName:'Your Business Name',tagline:'Safe, reliable electrical work for your home and shop',phone:'9999999999',whatsapp:'919999999999',address:'Your Area, Your City',hours:'Mon-Sat, 9 AM - 7 PM',experience:'10',jobsDone:'500',style:'default',hindi:'off',notice:'',chips:'UPI accepted,Cash accepted,Bill given'},
   services:[
     {Name:'House Wiring',Description:'New and rewiring with quality cables and fittings',Price:'On quote',Icon:'wiring'},
     {Name:'Fan & Light Fitting',Description:'Installation and repair of fans, lights, chandeliers',Price:'From Rs 150',Icon:'light'},
@@ -231,16 +824,16 @@ const esc = s => String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&
 let DATA = DEFAULTS, WA = DEFAULTS.settings.whatsapp;
 
 /* ---------- Theme ---------- */
-function setTheme(t){
+function setTheme(t,remember){
   document.documentElement.setAttribute('data-theme',t);
   $('themeBtn').innerHTML = t==='dark' ? '&#9728;' : '&#9790;';
-  try{localStorage.setItem('theme',t)}catch(e){}
+  if(remember){try{localStorage.setItem('theme',t)}catch(e){}}   // only a visitor's own choice is remembered
 }
 (function(){
   let t=null; try{t=localStorage.getItem('theme')}catch(e){}
   setTheme(t || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark':'light'));
 })();
-$('themeBtn').onclick=()=>setTheme(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark');
+$('themeBtn').onclick=()=>setTheme(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark',true);
 
 /* ---------- Menu + scroll to top ---------- */
 $('menuBtn').onclick=()=>$('menu').classList.toggle('open');
@@ -263,11 +856,32 @@ function render(){
   $('bizName').textContent=name; $('footName').textContent=name;
   $('tagline').textContent=s.tagline||''; $('heroTitle').textContent=name;
   $('statExp').textContent=(s.experience||'10')+'+'; $('statJobs').textContent=(s.jobsDone||'500')+'+';
-  const ph=String(s.phone||'').replace(/\D/g,'');
-  $('callBtn').href='tel:'+ph; $('infoPhone').textContent=s.phone||'-';
+  const ph=String(s.phone||'').replace(/\D/g,'').slice(-10);
+  $('callBtn').href='tel:+91'+ph;
+  $('infoPhone').textContent=ph.length===10?'+91 '+ph.slice(0,5)+' '+ph.slice(5):(s.phone||'-');
+  const bd=s.badge===undefined?'Licensed & Trusted Electrician':String(s.badge).trim();
+  $('badge').textContent=bd?'⚡ '+bd:''; $('badge').style.display=bd?'':'none';
+  const li=$('logoI'), lg=String(s.logoUrl||'');
+  if(/^https:\/\//.test(lg)){li.style.background='none';li.innerHTML='<img src="'+esc(lg)+'" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:inherit" onerror="var p=this.parentNode;p.style.background=\'\';p.innerHTML=\'&#9889;\'">';}
+  else{li.style.background='';li.innerHTML='&#9889;';}
   $('infoAddr').textContent=s.address||'-'; $('infoHours').textContent=s.hours||'-';
-  WA=String(s.whatsapp||'').replace(/\D/g,'');
-  $('wa').href='https://wa.me/'+WA;
+  // WhatsApp number: use the WhatsApp field if filled, otherwise the phone number
+  const w=String(s.whatsapp||s.phone||'').replace(/\D/g,'');
+  WA=w.length===10?'91'+w:(w.length===11&&w[0]==='0'?'91'+w.slice(1):w);
+  $('wa').href='https://wa.me/'+WA; $('mWa').href='https://wa.me/'+WA; $('mCall').href='tel:+91'+ph;
+  const STYLES=['default','saffron','royal','green','bold'];
+  const st=STYLES.includes(s.style)?s.style:'default';
+  document.documentElement.dataset.style=st;
+  // optional own accent colour (chosen in the admin app) overrides the style's colour
+  const ac=String(s.accent||'').trim(), rs=document.documentElement.style;
+  if(/^#[0-9a-f]{6}$/i.test(ac)){
+    const n=parseInt(ac.slice(1),16), lum=(0.299*(n>>16)+0.587*((n>>8)&255)+0.114*(n&255))/255;
+    rs.setProperty('--accent',ac); rs.setProperty('--accent-ink',lum>0.6?'#1a1400':'#ffffff');
+  }else{rs.removeProperty('--accent');rs.removeProperty('--accent-ink');}
+  document.documentElement.dataset.hi=s.hindi==='on'?'on':'off';
+  const nt=String(s.notice||'').trim();
+  $('notice').textContent=nt; $('notice').style.display=nt?'block':'none';
+  $('chips').innerHTML=String(s.chips||'').split(',').map(x=>x.trim()).filter(Boolean).slice(0,6).map(x=>'<span>'+esc(x)+'</span>').join('');
 
   $('serviceGrid').innerHTML=(DATA.services||[]).map(v=>
     '<div class="card"><div class="ic">'+(ICONS[v.Icon]||ICONS.bolt)+'</div><h3>'+esc(v.Name)+'</h3><p>'+esc(v.Description)+'</p>'+(v.Price?'<span class="price">'+esc(v.Price)+'</span>':'')+'</div>').join('');
@@ -337,6 +951,8 @@ $('bookForm').addEventListener('submit',async ev=>{
 });
 
 load();
+
+})();
 </script>
 </body>
 </html>
