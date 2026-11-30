@@ -29,7 +29,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           # fingerprint = admin part of index.html + icon + signing key + this workflow
-          H=$( (sed -n '/ADMIN-START/,/ADMIN-END/p' index.html; cat config.js app/icon.png app/debug.keystore .github/workflows/build-apk.yml) | sha256sum | cut -d' ' -f1)
+          H=$( (sed -n '/ADMIN-START/,/ADMIN-END/p' index.html; cat config.js app/android/*.java app/icon.png app/debug.keystore .github/workflows/build-apk.yml) | sha256sum | cut -d' ' -f1)
           echo "hash=$H" >> "$GITHUB_OUTPUT"
           LAST=$(gh release view --json body -q .body 2>/dev/null || true)
           if [ "${{ github.event_name }}" != "workflow_dispatch" ] && echo "$LAST" | grep -q "$H"; then
@@ -64,10 +64,16 @@ jobs:
       - name: Create Android project
         run: |
           npm init -y
-          npm i @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/local-notifications@6 capacitor-native-biometric@4.2.2 @capacitor/assets@3
+          npm i @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/local-notifications@6 capacitor-native-biometric@4.2.2 @capacitor/app@6 @capacitor/assets@3
           npx cap init "Electrician Admin" com.electrician.admin --web-dir www
           npx cap add android
           npx cap sync android
+
+      - name: Native update downloader (downloads the new APK in the background, then opens the installer)
+        run: |
+          D=android/app/src/main/java/com/electrician/admin
+          cp app/android/MainActivity.java app/android/ApkUpdaterPlugin.java $D/
+          printf '<?xml version="1.0" encoding="utf-8"?>\n<paths xmlns:android="http://schemas.android.com/apk/res/android">\n    <external-path name="my_images" path="." />\n    <cache-path name="my_cache_images" path="." />\n    <external-files-path name="apk_downloads" path="." />\n</paths>\n' > android/app/src/main/res/xml/file_paths.xml
 
       - name: Launcher icon
         if: hashFiles('app/icon.png') != ''
@@ -94,7 +100,7 @@ jobs:
       - name: Version and permissions (notifications, camera for work photos)
         run: |
           sed -i "s/versionCode 1/versionCode ${{ github.run_number }}/; s/versionName \"1.0\"/versionName \"${{ github.run_number }}\"/" android/app/build.gradle
-          sed -i 's#<application#<uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\n    <uses-permission android:name="android.permission.USE_BIOMETRIC" />\n    <uses-permission android:name="android.permission.CAMERA" />\n    <uses-feature android:name="android.hardware.camera" android:required="false" />\n    <application#' android/app/src/main/AndroidManifest.xml
+          sed -i 's#<application#<uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\n    <uses-permission android:name="android.permission.USE_BIOMETRIC" />\n    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />\n    <uses-permission android:name="android.permission.CAMERA" />\n    <uses-feature android:name="android.hardware.camera" android:required="false" />\n    <application#' android/app/src/main/AndroidManifest.xml
 
       - name: Use the same signing key every build (so updates install over the old app)
         run: |
