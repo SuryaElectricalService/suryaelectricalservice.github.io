@@ -1,6 +1,6 @@
 name: Build APK
 
-
+# index.html holds both the website and the admin app. The APK is only rebuilt when the ADMIN part
 # of index.html changes (or when app/ or this file changes), so website edits never make a new release.
 on:
   push:
@@ -64,7 +64,7 @@ jobs:
       - name: Create Android project
         run: |
           npm init -y
-          npm i @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/local-notifications@6 capacitor-native-biometric@4.2.2 @capacitor/app@6 @capacitor/assets@3
+          npm i @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/local-notifications@6 capacitor-native-biometric@4.2.2 @capacitor/app@6 @capacitor/camera@6 @capacitor/filesystem@6 @capacitor/assets@3
           npx cap init "Electrician Admin" com.electrician.admin --web-dir www
           npx cap add android
           npx cap sync android
@@ -103,9 +103,28 @@ jobs:
           sed -i 's#<application#<uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\n    <uses-permission android:name="android.permission.USE_BIOMETRIC" />\n    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />\n    <uses-permission android:name="android.permission.CAMERA" />\n    <uses-feature android:name="android.hardware.camera" android:required="false" />\n    <application#' android/app/src/main/AndroidManifest.xml
 
       - name: Use the same signing key every build (so updates install over the old app)
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
+          # Android only installs an update over the old app when both are signed with the SAME key.
+          if [ ! -f app/debug.keystore ]; then
+            echo "::error::app/debug.keystore is missing. Without it this build would get a NEW key and could not update your installed app. Upload the same app/debug.keystore you used before."
+            exit 1
+          fi
           mkdir -p ~/.android
           cp app/debug.keystore ~/.android/debug.keystore
+          KEY=$(keytool -list -v -keystore ~/.android/debug.keystore -storepass android -alias androiddebugkey 2>/dev/null | grep 'SHA256:' | head -1 | sed 's/.*SHA256: *//')
+          if [ -z "$KEY" ]; then
+            echo "::error::app/debug.keystore could not be opened (it must have alias androiddebugkey and password android)."
+            exit 1
+          fi
+          echo "Signing key fingerprint: $KEY"
+          echo "$KEY" > signing-key.txt
+          PREV=$(gh release view --json body -q .body 2>/dev/null | grep -o 'signing-key: .*' | sed 's/signing-key: //' | head -1 || true)
+          if [ -n "$PREV" ] && [ "$PREV" != "$KEY" ]; then
+            echo "::error::The signing key changed since the last release. An APK signed with a different key cannot update the installed app. Restore the original app/debug.keystore."
+            exit 1
+          fi
 
       - name: Build APK
         working-directory: android
@@ -118,7 +137,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           cp android/app/build/outputs/apk/debug/app-debug.apk ElectricianAdmin.apk
-          printf 'Admin app build %s\n\nadmin-fingerprint: %s\n' "${{ github.run_number }}" "${{ needs.check.outputs.hash }}" > notes.txt
+          printf 'Admin app build %s\n\nadmin-fingerprint: %s\nsigning-key: %s\n' "${{ github.run_number }}" "${{ needs.check.outputs.hash }}" "$(cat signing-key.txt)" > notes.txt
           gh release create "v${{ github.run_number }}" ElectricianAdmin.apk --title "Build ${{ github.run_number }}" --notes-file notes.txt
 
       - uses: actions/upload-artifact@v4
