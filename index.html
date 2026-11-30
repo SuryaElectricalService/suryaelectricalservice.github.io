@@ -384,6 +384,13 @@ textarea{min-height:84px;resize:vertical}
 .ph input{padding:8px;margin-bottom:6px;font-size:.85rem}
 .logoPrev{width:64px;height:64px;border-radius:14px;object-fit:cover;background:var(--acc);display:grid;place-items:center;font-size:1.8rem;overflow:hidden}
 .logoPrev img{width:100%;height:100%;object-fit:cover}
+button.stat{text-align:left;width:100%;cursor:pointer;color:inherit;font:inherit}
+button.stat:active,.nudge:active{transform:scale(.98)}
+.nudge{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;cursor:pointer;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--warn);border-radius:12px;padding:11px 14px;margin-bottom:8px;font-weight:600;font-size:.9rem;color:inherit}
+.nudge.red{border-left-color:var(--bad);background:#fee2e2;color:#991b1b}
+.nudge span:last-child{font-size:1.3rem;color:var(--muted)}
+.stale{background:var(--card);border:1px dashed var(--line);border-radius:12px;padding:9px 12px;margin-bottom:12px;color:var(--muted);font-size:.85rem}
+.seeall{background:none;border:0;color:var(--blue);font-weight:700;padding:6px 2px;cursor:pointer}
 </script>
 <script type="text/plain" id="adm-js">
 /* Filled in automatically by the GitHub build. Left as-is when testing in a browser. */
@@ -397,6 +404,34 @@ let API = ls.get('api', '') || window.SITE_API || '', CR = ls.get('cr', null);  
 let S = {bookings:[],slots:[],settings:{},services:[],reviews:[],gallery:[],isDefault:false,loaded:false,update:null,busy:false};
 if(BUILD){const u=ls.get('updInfo',null);if(u&&u.n>BUILD)S.update=u;}   // remembered, so the banner shows even without internet
 let ui = {tab:'home',sub:'',filter:'New',q:'',rows:[],est:{name:'',phone:'',gst:0,notes:'',items:[{d:'',q:1,r:''}]}};
+/* ---------- instant open: the last data is kept on the phone, and a copy is saved in a folder ---------- */
+const FS=()=>window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.Filesystem;
+const BK_FILE='ElectricianAdmin/backup.json';
+const BK_DIRS=[['DOCUMENTS','Documents folder'],['EXTERNAL','App folder on phone storage'],['DATA','App private storage']];
+let bkLast='', bkInfo=ls.get('bkInfo',null);
+function snapshot(){return {at:Date.now(),bookings:S.bookings,slots:S.slots,settings:S.settings,services:S.services,reviews:S.reviews,gallery:S.gallery};}
+function applySnap(c){Object.assign(S,{bookings:c.bookings||[],slots:c.slots||[],settings:c.settings||{},services:c.services||[],reviews:c.reviews||[],gallery:c.gallery||[],loaded:true,fromCache:c.at||1});}
+function cacheLoad(){const c=ls.get('cache',null);if(c&&Array.isArray(c.bookings)){applySnap(c);return true;}return false;}
+function ago(t){if(!t)return '';const m=Math.round((Date.now()-t)/60000);return m<1?'just now':m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':new Date(t).toLocaleDateString('en-IN',{day:'numeric',month:'short'});}
+async function bkWrite(force){
+  const data=JSON.stringify(snapshot()), f=FS();
+  ls.set('cache',JSON.parse(data));
+  if(!f||(!force&&data.replace(/"at":\d+,/,'')===bkLast)) return;
+  try{await f.requestPermissions();}catch(e){}
+  for(const d of BK_DIRS){
+    try{await f.writeFile({path:BK_FILE,data,directory:d[0],encoding:'utf8',recursive:true});
+      bkLast=data.replace(/"at":\d+,/,''); bkInfo={dir:d[0],label:d[1],at:Date.now()}; ls.set('bkInfo',bkInfo); return;}
+    catch(e){}
+  }
+  bkInfo={dir:'',label:'',at:0,fail:true}; ls.set('bkInfo',bkInfo);
+}
+async function bkRead(){
+  const f=FS(); if(!f) return null;
+  for(const d of BK_DIRS){
+    try{const r=await f.readFile({path:BK_FILE,directory:d[0],encoding:'utf8'});const j=JSON.parse(r.data);if(j&&Array.isArray(j.bookings))return j;}catch(e){}
+  }
+  return null;
+}
 /* fingerprint / phone-lock to open the app (plugin: capacitor-native-biometric) */
 const NB=()=>window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.NativeBiometric;
 let LOCKED=false, bioBusy=false, hiddenAt=0, lastBack=0, dirty=false;
@@ -407,7 +442,7 @@ async function bioAsk(){
   catch(e){return false;}
   finally{setTimeout(()=>{bioBusy=false;hiddenAt=0;},800);}
 }
-async function unlock(){ if(await bioAsk()){LOCKED=false;render();refresh();startPolling();checkUpdate();} }
+async function unlock(){ if(await bioAsk()){LOCKED=false;render();refresh(S.loaded);startPolling();checkUpdate();if(pendingGo){const g=pendingGo;pendingGo='';openFrom(g);}} }
 function lockView(){return '<div class="login"><div class="logo">🔒</div><h1>Locked</h1><p class="muted">Use your fingerprint to open the app</p><button class="btn pri full" style="margin-top:18px" data-a="unlock">Unlock</button></div>';}
 const ICONS = ['wiring','light','board','power','camera','bolt'];
 const LISTS = {
@@ -419,17 +454,23 @@ const STYLES=[['default','Modern Yellow','#f5a800','#0f172a','#f8f9fb'],['saffro
 const DEF_BADGE='Licensed & Trusted Electrician';
 
 /* shrink a phone photo to a small JPEG (base64) before uploading */
-function shrink(file,maxSide,q){return new Promise((res,rej)=>{
-  const url=URL.createObjectURL(file), img=new Image();
-  img.onload=()=>{try{
-    let w=img.naturalWidth,h=img.naturalHeight; if(!w||!h) throw 0;
-    const sc=Math.min(1,maxSide/Math.max(w,h)); w=Math.round(w*sc); h=Math.round(h*sc);
-    const c=document.createElement('canvas'); c.width=w; c.height=h;
-    const x=c.getContext('2d'); x.fillStyle='#fff'; x.fillRect(0,0,w,h); x.drawImage(img,0,0,w,h);
-    URL.revokeObjectURL(url); res(c.toDataURL('image/jpeg',q).split(',')[1]);
-  }catch(e){rej(new Error('Could not read that photo'));}};
-  img.onerror=()=>{URL.revokeObjectURL(url);rej(new Error('Could not read that photo'));};
-  img.src=url;});}
+async function loadBmp(file){
+  if(window.createImageBitmap){try{return await createImageBitmap(file,{imageOrientation:'from-image'});}catch(e){}}
+  return await new Promise((res,rej)=>{const url=URL.createObjectURL(file),img=new Image();
+    img.onload=()=>{URL.revokeObjectURL(url);res(img);};img.onerror=()=>{URL.revokeObjectURL(url);rej(0);};img.src=url;});
+}
+/* shrink a phone photo to a small JPEG (base64). Keeps the photo upright; rot = extra turn in degrees (90 = clockwise) */
+async function shrink(file,maxSide,q,rot){
+  let im; try{im=await loadBmp(file);}catch(e){throw new Error('Could not read that photo');}
+  let w=im.width||im.naturalWidth,h=im.height||im.naturalHeight; if(!w||!h) throw new Error('Could not read that photo');
+  const sc=Math.min(1,maxSide/Math.max(w,h)); w=Math.round(w*sc); h=Math.round(h*sc);
+  const turn=((rot||0)%360+360)%360, sw=turn===90||turn===270;
+  const c=document.createElement('canvas'); c.width=sw?h:w; c.height=sw?w:h;
+  const x=c.getContext('2d'); x.fillStyle='#fff'; x.fillRect(0,0,c.width,c.height);
+  x.translate(c.width/2,c.height/2); x.rotate(turn*Math.PI/180); x.drawImage(im,-w/2,-h/2,w,h);
+  if(im.close) im.close();
+  return c.toDataURL('image/jpeg',q).split(',')[1];
+}
 function galleryRows(){return (S.gallery||[]).map(r=>[String(r.ImageURL||''),String(r.Caption||'')]);}
 async function uploadPhotos(files){
   if(!files.length||ui.up) return;
@@ -445,7 +486,28 @@ async function uploadPhotos(files){
       S.gallery=rows.map(r=>({ImageURL:r[0],Caption:r[1]})); ok++;
     }catch(e){toast(e.message,true);}
   }
-  ui.up=''; render(); if(ok) toast(ok+(ok>1?' photos':' photo')+' added to your site');
+  ui.up=''; render(); if(ok) toast(ok+(files.length>ok?' of '+files.length:'')+(ok>1||files.length>1?' photos':' photo')+' added to your site');
+}
+/* gallery picker: the phone's own multi-select picker (Camera plugin), with the normal file box as a fallback */
+const CAM=()=>window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.Camera;
+const isCancel=e=>/cancel/i.test(String((e&&e.message)||e||''));
+async function pickPhotos(){
+  const c=CAM();
+  if(c&&c.pickImages){
+    try{const r=await c.pickImages({quality:90,limit:0}); const fs=[];
+      for(const p of (r.photos||[])){fs.push(await (await fetch(p.webPath)).blob());}
+      if(fs.length) uploadPhotos(fs); return;}
+    catch(e){ if(isCancel(e)) return; }
+  }
+  $('fileGal').click();
+}
+async function takePhoto(){
+  const c=CAM();
+  if(c&&c.getPhoto){
+    try{const r=await c.getPhoto({quality:90,source:'CAMERA',resultType:'uri'}); uploadPhotos([await (await fetch(r.webPath)).blob()]); return;}
+    catch(e){ if(isCancel(e)) return; }
+  }
+  $('fileCam').click();
 }
 async function uploadLogo(file){
   if(!file||ui.up) return;
@@ -458,7 +520,9 @@ async function uploadLogo(file){
 }
 
 /* ---------- helpers ---------- */
-function toast(m,err){const t=$('toast');t.textContent=m;t.className='toast'+(err?' err':'');t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',err?4500:2600);}
+function toast(m,err,go){const t=$('toast');t.textContent=m+(go?'  ›':'');t.className='toast'+(err?' err':'');t.style.display='block';t.style.pointerEvents=go?'auto':'';
+  if(go){t.dataset.a='go';t.dataset.g=go;}else{delete t.dataset.a;delete t.dataset.g;}
+  clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',go?7000:err?4500:2600);}
 function ymd(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
 function today(){return ymd(new Date());}
 function fmtDay(s){const d=new Date(s+'T00:00:00');return isNaN(d)?s:d.toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short'});}
@@ -486,9 +550,9 @@ async function askNotifPermission(){
        if('Notification' in window){return (await Notification.requestPermission())==='granted';} }catch(e){}
   return false;
 }
-async function notify(title,body){
+async function notify(title,body,go){
   try{
-    if(LN()) await LN().schedule({notifications:[{id:Math.floor(Math.random()*2e9),title,body,schedule:{at:new Date(Date.now()+400)}}]});
+    if(LN()) await LN().schedule({notifications:[{id:Math.floor(Math.random()*2e9),title,body,extra:{go:go||'bookings'},schedule:{at:new Date(Date.now()+400)}}]});
     else if('Notification' in window&&Notification.permission==='granted') new Notification(title,{body});
   }catch(e){}
 }
@@ -496,19 +560,36 @@ function checkNew(){
   const ids = S.bookings.map(b=>b.ID), seen = ls.get('seen',null);
   if(seen===null){ls.set('seen',ids);return;}
   const fresh = S.bookings.filter(b=>!seen.includes(b.ID)&&b.Status==='New');
-  if(fresh.length&&ls.get('notif',true)) fresh.slice(0,3).forEach(b=>notify('New booking: '+b.Name,b.Service+(b.Date?' · '+fmtDay(b.Date)+' '+b.Time:'')));
+  if(fresh.length&&ls.get('notif',true)) fresh.slice(0,3).forEach(b=>notify('New booking: '+b.Name,b.Service+(b.Date?' · '+fmtDay(b.Date)+' '+b.Time:''),'bookings'));
   ls.set('seen',ids);
+  const rn=(S.reviews||[]).length, rs=ls.get('seenRv',null);
+  if(rs===null){ls.set('seenRv',rn);}
+  else{ if(rn>rs&&ls.get('notif',true)){const r=S.reviews[S.reviews.length-1]||{};notify('New review to approve: '+(r.Name||'a customer'),String(r.Text||'').slice(0,80),'reviews');} ls.set('seenRv',rn); }
 }
+/* open the right screen from a notification, a banner or a tappable message */
+let pendingGo='';
+function openFrom(go){
+  if(!CR) return;
+  if(LOCKED){pendingGo=go;return;}
+  dirty=false; ui.sub='';
+  if(go==='bookings'){ui.tab='bookings';ui.filter='New';render();scrollTo(0,0);}
+  else if(go==='slots'||go==='estimate'||go==='more'||go==='home'){ui.tab=go;render();scrollTo(0,0);}
+  else goSub(go);
+}
+(function(){const l=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.LocalNotifications; if(l&&l.addListener) l.addListener('localNotificationActionPerformed',e=>{const x=(e&&e.notification&&e.notification.extra)||{};openFrom(x.go||'bookings');});})();
 
 /* ---------- data ---------- */
 async function refresh(silent,poll){
   if(S.busy) return; S.busy=true; if(!poll) render();
   try{
     const j = await api('adminData');
-    Object.assign(S,{bookings:j.bookings,slots:j.slots,settings:j.settings,services:j.services||[],reviews:j.reviews||[],gallery:j.gallery||[],loaded:true});
-    checkNew();
+    Object.assign(S,{bookings:j.bookings,slots:j.slots,settings:j.settings,services:j.services||[],reviews:j.reviews||[],gallery:j.gallery||[],loaded:true,stale:false,fromCache:0,lastOk:Date.now()});
+    if(typeof j.isDefault==='boolean'){S.isDefault=j.isDefault;ls.set('isDef',j.isDefault);}
+    checkNew(); bkWrite();
   }catch(e){
     if(/Wrong username/.test(e.message)){logout(true);toast('Login changed. Please sign in again.',true);S.busy=false;return;}
+    S.stale=true;
+    if(!S.loaded){const b=await bkRead(); if(b){applySnap(b);S.stale=true;}}   // first open with no internet: use the folder copy
     if(!silent) toast(e.message,true);
   }
   S.busy=false;
@@ -586,14 +667,14 @@ async function doLogin(){
   CR={u,p};
   try{
     const j=await api('login');
-    ls.set('cr',CR); ls.set('lastUser',u); S.isDefault=!!j.isDefault;
+    ls.set('cr',CR); ls.set('lastUser',u); S.isDefault=!!j.isDefault; ls.set('isDef',S.isDefault);
     if(ls.get('notif',true)&&!ls.get('askedNotif',false)){ls.set('askedNotif',true);askNotifPermission();}
     ui.tab='home'; await refresh(); startPolling(); checkUpdate();
-    if(S.isDefault){toast('Please change the default password',true);}
+    if(S.isDefault){toast('Please change the default password - tap here',true,'account');}
   }catch(e){ CR=null; toast(e.message,true); b.disabled=false; b.textContent='Sign in'; }
 }
 function logout(silent){
-  CR=null; ls.del('cr'); stopPolling(); S.loaded=false; ui.sub=''; render();
+  CR=null; ls.del('cr'); ls.del('cache'); stopPolling(); S.loaded=false; S.bookings=[]; S.slots=[]; ui.sub=''; render();
 }
 
 /* ---------- polling ---------- */
@@ -632,29 +713,61 @@ function bookingCard(b){
   (st==='Cancelled'||st==='Done'?'<button class="btn" data-a="status" data-s="New" data-id="'+esc(b.ID)+'">Reopen</button>':'')+
   '</div></div>';
 }
+function statBtn(n,label,act,attr,hot){return '<button class="stat'+(hot?' hot':'')+'" '+attr+' data-a="'+act+'"><b>'+n+'</b><span>'+label+' ›</span></button>';}
+function nudge(txt,attr,red){return '<button class="nudge'+(red?' red':'')+'" '+attr+' data-a="'+(/data-g=/.test(attr)?'go':'goBook')+'"><span>'+txt+'</span><span>›</span></button>';}
+function staleBar(){
+  if(!S.loaded) return '';
+  if(S.stale) return '<div class="stale">Offline. Showing saved data'+(S.fromCache?' from '+ago(S.fromCache):'')+'. It updates when the internet is back.</div>';
+  return '';
+}
+function overdueList(){const td=today();return S.bookings.filter(b=>b.Status==='Confirmed'&&b.Date&&b.Date<td);}
 function homeView(){
   const td=today(), B=S.bookings;
-  const nNew=B.filter(b=>b.Status==='New').length;
+  const news=B.filter(b=>b.Status==='New');
   const todays=B.filter(b=>b.Date===td&&(b.Status==='Confirmed'||b.Status==='New'));
   const upcoming=B.filter(b=>b.Status==='Confirmed'&&b.Date>td).sort((a,b)=>a.Date.localeCompare(b.Date)).slice(0,5);
   const wk=ymd(new Date(Date.now()+7*864e5));
   const openSlots=S.slots.filter(s=>s.status==='Open'&&s.date>=td&&s.date<=wk&&Number(s.booked)<Number(s.capacity)).length;
+  const od=overdueList(), set=S.settings||{}, pendRv=(S.reviews||[]).filter(r=>r.Status==='Pending');
   let h='';
-  if(S.isDefault) h+='<div class="warnbox">You are using the default password. Change it in More → Account.</div>';
-  h+=updBar();
-  h+='<div class="grid2"><div class="stat hot"><b>'+nNew+'</b><span>New enquiries</span></div><div class="stat"><b>'+todays.length+'</b><span>Jobs today</span></div>'+
-     '<div class="stat"><b>'+B.filter(b=>b.Status==='Confirmed').length+'</b><span>Confirmed</span></div><div class="stat"><b>'+openSlots+'</b><span>Open slots (7 days)</span></div></div>';
-  h+='<h2>Today</h2>'+(todays.length?todays.map(bookingCard).join(''):'<div class="card empty">No jobs today</div>');
+  if(S.isDefault) h+=nudge('Default password in use. Tap to change it.','data-g="account"',true);
+  h+=updBar()+staleBar();
+  h+='<div class="grid2">'+
+     statBtn(news.length,'New enquiries','goBook','data-f="New"',true)+
+     statBtn(todays.length,'Jobs today','goBook','data-f="Today"')+
+     statBtn(B.filter(b=>b.Status==='Confirmed').length,'Confirmed','goBook','data-f="Confirmed"')+
+     statBtn(openSlots,'Open slots (7 days)','tab','data-t="slots"')+
+     statBtn(B.filter(b=>b.Status==='Done').length,'Jobs completed','goBook','data-f="Done"')+
+     statBtn(pendRv.length||(S.reviews||[]).length,pendRv.length?'Reviews to approve':'Customer reviews','go','data-g="reviews"',!!pendRv.length)+'</div>';
+  // things that need you
+  let todo='';
+  if(pendRv.length) todo+=nudge(pendRv.length+' customer review'+(pendRv.length>1?'s':'')+' waiting for approval. Tap to review.','data-g="reviews"',true);
+  if(od.length) todo+=nudge(od.length+' past job'+(od.length>1?'s are':' is')+' still "Confirmed". Tap to mark done.','data-f="Overdue"');
+  if(!openSlots) todo+=nudge('No open slots in the next 7 days. Tap to add slots.','data-g="slots"');
+  if(!String(set.notifyEmail||'').trim()) todo+=nudge('Booking email alert is not set. Tap to set it.','data-g="alerts"');
+  if(!/^https?:\/\//.test(String(set.siteUrl||''))) todo+=nudge('Add your website link (needed for the review link).','data-g="site"');
+  if(!(S.gallery||[]).length) todo+=nudge('No work photos on your site yet. Tap to add.','data-g="gallery"');
+  if((S.reviews||[]).some(r=>/^Sample review/i.test(String(r.Text||'')))) todo+=nudge('Sample reviews are still on your site. Tap to delete them.','data-g="reviews"');
+  if(todo) h+='<h2>Needs your attention</h2>'+todo;
+  if(news.length){
+    h+='<h2>Waiting for your reply ('+news.length+')</h2>'+news.slice(0,3).map(bookingCard).join('')+
+       (news.length>3?'<button class="seeall" data-a="goBook" data-f="New">See all '+news.length+' ›</button>':'');
+  }
+  const todayRest=todays.filter(b=>b.Status!=='New');
+  h+='<h2>Today</h2>'+(todayRest.length?todayRest.map(bookingCard).join(''):'<div class="card empty">'+(todays.length?'Only new enquiries today (above)':'No jobs today')+'</div>');
   h+='<h2>Coming up</h2>'+(upcoming.length?upcoming.map(bookingCard).join(''):'<div class="card empty">Nothing confirmed ahead</div>');
-  h+='<div class="row"><button class="btn pri" data-a="tab" data-t="slots">+ Add slots</button><button class="btn" data-a="tab" data-t="estimate">New estimate</button></div>';
+  h+='<div class="row"><button class="btn pri" data-a="tab" data-t="slots">+ Add slots</button><button class="btn" data-a="tab" data-t="estimate">New estimate</button><button class="btn" data-a="go" data-g="gallery">+ Photos</button><button class="btn" data-a="go" data-g="reviews">Ask for review</button></div>';
   return h;
 }
 function bookingsView(){
   const f=ui.filter, q=ui.q.toLowerCase();
   const cnt=s=>S.bookings.filter(b=>(b.Status||'New')===s).length;
-  let list=S.bookings.filter(b=>(f==='All'||(b.Status||'New')===f)&&(!q||(b.Name+' '+b.Phone+' '+b.Service+' '+b.ID).toLowerCase().includes(q)));
+  const td=today();
+  const match=b=>f==='All'||(f==='Today'?(b.Date===td&&(b.Status==='Confirmed'||b.Status==='New')):f==='Overdue'?(b.Status==='Confirmed'&&b.Date&&b.Date<td):(b.Status||'New')===f);
+  let list=S.bookings.filter(b=>match(b)&&(!q||(b.Name+' '+b.Phone+' '+b.Service+' '+b.ID).toLowerCase().includes(q)));
+  const nOver=overdueList().length, nToday=S.bookings.filter(b=>b.Date===td&&(b.Status==='Confirmed'||b.Status==='New')).length;
   return '<input id="srch" placeholder="Search name, phone, service" value="'+esc(ui.q)+'" data-i="q" style="margin-bottom:10px">'+
-  '<div class="chips">'+['New','Confirmed','Done','Cancelled','All'].map(s=>'<button class="chip'+(f===s?' on':'')+'" data-a="filter" data-f="'+s+'">'+s+(s!=='All'?' '+cnt(s):'')+'</button>').join('')+'</div>'+
+  staleBar()+'<div class="chips">'+['New','Today','Confirmed'].concat(nOver||f==='Overdue'?['Overdue']:[],['Done','Cancelled','All']).map(s=>'<button class="chip'+(f===s?' on':'')+'" data-a="filter" data-f="'+s+'">'+s+(s==='Today'?' '+nToday:s==='Overdue'?' '+nOver:s!=='All'?' '+cnt(s):'')+'</button>').join('')+'</div>'+
   (list.length?list.map(bookingCard).join(''):'<div class="card empty">Nothing here</div>');
 }
 function slotsView(){
@@ -706,9 +819,22 @@ function moreView(){
 }
 const SITE_FIELDS=[['businessName','Business name'],['tagline','Tagline (one line under the name)'],['phone','Phone number (shown on site, used by the Call button)'],['whatsapp','WhatsApp number (leave empty to use the phone number)'],['email','Contact email shown on site (optional)'],['address','Address / service area'],['hours','Working hours'],['experience','Years of experience'],['jobsDone','Jobs completed'],['siteUrl','Your website link, e.g. https://yourname.in']];
 function reviewCard(){
+  const smp=(S.reviews||[]).some(r=>/^Sample review/i.test(String(r.Text||'')))?'<div class="warnbox">Sample reviews are still on your site. Remove the two "Sample review" rows below, then Save.</div>':'';
   const site=String(S.settings.siteUrl||'').trim().replace(/\/+$/,'');
-  if(!/^https?:\/\//.test(site)) return '<div class="card"><b>Ask customers for a review</b><p class="muted">First type your website link in More → Business &amp; contact (the last box) and save. Your review link will then appear here.</p></div>';
-  return '<div class="card"><b>Ask customers for a review</b><p class="muted">Send this link to a customer. They write a review and it shows on your website straight away. You can remove any review below.</p><p style="word-break:break-all;font-weight:600;margin:8px 0">'+esc(site+'/?review=1')+'</p><div class="row"><button class="btn wa" data-a="revWa">WhatsApp</button><button class="btn" data-a="revCopy">Copy link</button></div></div>';
+  if(!/^https?:\/\//.test(site)) return smp+'<div class="card"><b>Ask customers for a review</b><p class="muted">First type your website link in More → Business &amp; contact (the last box) and save. Your review link will then appear here.</p></div>';
+  return smp+'<div class="card"><b>Ask customers for a review</b><p class="muted">Send this link to a customer. They write a review. It comes to this app first, and shows on your website only after you tap Show on site.</p><p style="word-break:break-all;font-weight:600;margin:8px 0">'+esc(site+'/?review=1')+'</p><div class="row"><button class="btn wa" data-a="revWa">WhatsApp</button><button class="btn" data-a="revCopy">Copy link</button></div></div>';
+}
+function revStatus(r){return r.Status==='Pending'?'Pending':r.Status==='Hidden'?'Hidden':'Showing';}
+function reviewsView(){
+  const L=(S.reviews||[]).map((r,i)=>({r,i})).sort((a,b)=>(revStatus(a.r)==='Pending'?0:1)-(revStatus(b.r)==='Pending'?0:1)||b.i-a.i);
+  const pend=L.filter(x=>revStatus(x.r)==='Pending').length;
+  return reviewCard()+(pend?'<div class="warnbox" style="background:#fef3c7;color:#92400e">'+pend+' review'+(pend>1?'s are':' is')+' waiting for your approval.</div>':'')+
+   '<div class="row" style="margin:0 0 10px"><button class="btn" data-a="revAdd">+ Add a review myself</button></div>'+
+   (L.length?L.map(x=>{const r=x.r,st=revStatus(r),n=x.i;
+     return '<div class="card"><div class="top"><b>'+esc(r.Name)+'</b><span class="pill st-'+(st==='Pending'?'New':st==='Showing'?'Confirmed':'Cancelled')+'">'+(st==='Showing'?'On your site':st)+'</span></div>'+
+      '<div style="color:var(--acc)">'+'★'.repeat(Math.min(5,Number(r.Rating)||5))+'</div><div class="muted" style="margin-top:4px">'+esc(r.Text)+'</div><div class="row">'+
+      (st!=='Showing'?'<button class="btn pri" data-a="revSet" data-op="status" data-s="Showing" data-n="'+n+'">'+(st==='Pending'?'Approve & show':'Show on site')+'</button>':'<button class="btn" data-a="revSet" data-op="status" data-s="Hidden" data-n="'+n+'">Hide</button>')+
+      '<button class="btn bad" data-a="revSet" data-op="delete" data-n="'+n+'">Delete</button></div></div>';}).join(''):'<div class="card empty">No reviews yet.</div>');
 }
 function svcNote(){return '<div class="card"><p class="muted">Type the price in the third box (for example <b>From Rs 150</b>). Set the last box to <b>Hidden</b> to take a service off your website without deleting it. Tap Save when done.</p></div>';}
 function subView(){
@@ -738,9 +864,10 @@ function subView(){
   }
   if(s==='gallery'){
     const n=ui.rows.length;
-    return upBar+'<div class="card"><b>Add photos of your work</b><p class="muted">Photos are made small automatically and kept in your Google Drive. They appear on your site as soon as they are added.</p><div class="row"><button class="btn pri" data-a="photoGal">🖼 Choose photos</button><button class="btn" data-a="photoCam">📷 Take photo</button></div></div>'+
-     (n?'<div class="pg">'+ui.rows.map((r,i)=>'<div class="ph"><img loading="lazy" src="'+esc(r[0])+'" alt=""><div class="b"><input placeholder="Caption (optional)" maxlength="80" data-i="row.'+i+'.1" value="'+esc(r[1])+'"><button class="btn bad" style="width:100%;padding:6px" data-a="rowDel" data-n="'+i+'">Remove</button></div></div>').join('')+'</div><button class="btn pri full" data-a="rowSave">Save captions and removals</button><p class="muted" style="margin-top:10px">Removing a photo only takes it off the site. The file stays in your Drive.</p>':'<div class="card empty">No photos yet.</div>');
+    return upBar+'<div class="card"><b>Add photos of your work</b><p class="muted">Tap Choose photos and select as many as you like at once. They are made small automatically and kept in your Google Drive. They appear on your site as soon as they are added.</p><div class="row"><button class="btn pri" data-a="photoGal">🖼 Choose photos</button><button class="btn" data-a="photoCam">📷 Take photo</button></div></div>'+
+     (n?'<div class="pg">'+ui.rows.map((r,i)=>'<div class="ph"><img loading="lazy" src="'+esc(r[0])+'" alt=""><div class="b"><input placeholder="Caption (optional)" maxlength="80" data-i="row.'+i+'.1" value="'+esc(r[1])+'"><div style="display:flex;gap:6px"><button class="btn" style="flex:1;padding:6px" data-a="rotPhoto" data-n="'+i+'">⟳ Rotate</button><button class="btn bad" style="flex:1;padding:6px" data-a="rowDel" data-n="'+i+'">Remove</button></div></div></div>').join('')+'</div><button class="btn pri full" data-a="rowSave">Save captions and removals</button><p class="muted" style="margin-top:10px">Removing a photo only takes it off the site. The file stays in your Drive.</p>':'<div class="card empty">No photos yet.</div>');
   }
+  if(s==='reviews') return reviewsView();
   if(LISTS[s]){
     const L=LISTS[s];
     return (s==='reviews'?reviewCard():'')+(s==='services'?svcNote():'')+ui.rows.map((r,n)=>'<div class="erow">'+L.cols.map((c,ci)=>c[2]?'<select data-i="row.'+n+'.'+ci+'">'+c[2].map(o=>'<option'+(r[ci]===o?' selected':'')+'>'+o+'</option>').join('')+'</select>':'<input placeholder="'+esc(c[1])+'" data-i="row.'+n+'.'+ci+'" value="'+esc(r[ci])+'">').join('')+'<button class="btn bad" data-a="rowDel" data-n="'+n+'">Remove</button></div>').join('')+
@@ -752,6 +879,7 @@ function subView(){
     return updBar()+'<div class="card"><b>Theme</b><div class="row">'+['auto','light','dark'].map(t=>'<button class="btn'+(th===t?' pri':'')+'" data-a="theme" data-t="'+t+'">'+t+'</button>').join('')+'</div></div>'+
      '<div class="card"><b>Updates</b><p class="muted">'+(BUILD?'You have build '+BUILD+'.':'Dev build.')+'</p><div class="row"><button class="btn" data-a="chkUpd" id="chkBtn">Check for updates</button></div></div>'+
      '<div class="card"><b>Fingerprint lock</b><p class="muted">'+(NB()?'Ask for your fingerprint (or phone lock) when the app opens.':'Not available on this device.')+'</p>'+(NB()?'<div class="row"><button class="btn'+(ls.get('bio',false)?' pri':'')+'" data-a="bioToggle">'+(ls.get('bio',false)?'On - tap to turn off':'Turn on')+'</button></div>':'')+'</div>'+
+     '<div class="card"><b>Backup on this phone</b><p class="muted">'+(FS()?(bkInfo&&!bkInfo.fail?'Saved in <b>'+esc(bkInfo.label)+' / ElectricianAdmin</b> ('+ago(bkInfo.at)+'). It updates every time the app syncs. Your Google Sheet stays the online backup.':(bkInfo&&bkInfo.fail?'Could not write to a folder yet. Tap Save now and allow storage if the phone asks.':'Created after the first sync.')):'Works in the installed app.')+'</p>'+(FS()?'<div class="row"><button class="btn" data-a="bkNow">Save now</button><button class="btn" data-a="bkRestore">Load from backup</button></div>':'')+'</div>'+
      '<div class="card"><b>Server</b><p class="muted" style="word-break:break-all">'+esc(API)+'</p><div class="row"><button class="btn" data-a="changeUrl2">Change URL</button></div></div>';
   }
   return '';
@@ -852,8 +980,41 @@ const A={
     t.disabled=true;try{await api('saveSettings',{settings:o});Object.assign(S.settings,o);dirty=false;toast('Saved');render();}catch(e){toast(e.message,true);t.disabled=false;}},
   logoUp(){$('fileLogo').click();},
   async logoDel(){if(!confirm('Remove the logo?'))return;try{await api('saveSettings',{settings:{logoUrl:''}});S.settings.logoUrl='';render();toast('Logo removed');}catch(e){toast(e.message,true);}},
-  photoGal(){$('fileGal').click();},
-  photoCam(){$('fileCam').click();},
+  photoGal:pickPhotos,
+  photoCam:takePhoto,
+  go(t){openFrom(t.dataset.g);},
+  async rotPhoto(t){
+    const n=Number(t.dataset.n), r=ui.rows[n]; if(!r||ui.up) return;
+    ui.up='Turning photo...'; render();
+    try{
+      let blob; try{blob=await (await fetch(r[0])).blob();}catch(e){throw new Error('Could not load the photo to turn it. Remove it and add it again.');}
+      const j=await api('uploadImage',{data:await shrink(blob,1280,.8,90),kind:'gallery'});
+      ui.rows[n][0]=j.url; const rows=ui.rows.filter(x=>x[0].trim());
+      await api('saveRows',{sheet:'Gallery',rows}); S.gallery=rows.map(x=>({ImageURL:x[0],Caption:x[1]}));
+      toast('Turned');
+    }catch(e){toast(e.message,true);}
+    ui.up=''; render();
+  },
+  async revSet(t){
+    const r=S.reviews[Number(t.dataset.n)]; if(!r) return; const op=t.dataset.op;
+    if(op==='delete'&&!confirm('Delete this review for good?')) return;
+    t.disabled=true;
+    try{await api('setReview',{op,status:t.dataset.s,row:r._row,name:r.Name,text:r.Text});
+      toast(op==='delete'?'Deleted':t.dataset.s==='Showing'?'Now showing on your site':'Hidden from your site'); await refresh(true);}
+    catch(e){toast(e.message,true);await refresh(true);}
+  },
+  async revAdd(){
+    const name=prompt('Customer name'); if(!name) return;
+    const text=prompt('What did the customer say?'); if(!text) return;
+    const rating=parseInt(prompt('Stars (1 to 5)','5'))||5;
+    try{await api('setReview',{op:'add',name,text,rating});toast('Added to your site');await refresh(true);}catch(e){toast(e.message,true);}
+  },
+  goBook(t){ui.filter=t.dataset.f;ui.q='';ui.sub='';ui.tab='bookings';render();scrollTo(0,0);},
+  async bkNow(t){t.disabled=true;await bkWrite(true);toast(bkInfo&&!bkInfo.fail?'Backup saved in: '+bkInfo.label+' / ElectricianAdmin':'Could not save to a folder on this phone',!(bkInfo&&!bkInfo.fail));render();},
+  async bkRestore(){
+    const b=await bkRead(); if(!b){toast('No backup file found on this phone',true);return;}
+    if(!confirm('Show the data saved '+ago(b.at)+'? This only changes what the app shows until the next refresh. Your Google Sheet is not changed.')) return;
+    applySnap(b); S.stale=true; render(); toast('Loaded from the backup folder');},
   openSite(){const u=String(S.settings.siteUrl||'').trim();if(/^https?:\/\//.test(u))ext(u);},
   pickStyle(t){dirty=true;ui.look.style=t.dataset.v;render();},
   toggleHi(){dirty=true;ui.look.hindi=!ui.look.hindi;render();},
@@ -881,7 +1042,7 @@ const A={
     if(nu.length<3||np.length<6){toast('Username 3+ and password 6+ characters',true);return;}
     if(np!==np2){toast('New passwords do not match',true);return;}
     t.disabled=true;
-    try{await api('changeLogin',{newUser:nu,newPass:np});CR={u:nu,p:np};ls.set('cr',CR);ls.set('lastUser',nu);S.isDefault=false;toast('Login changed');closeSub(true);}
+    try{await api('changeLogin',{newUser:nu,newPass:np});CR={u:nu,p:np};ls.set('cr',CR);ls.set('lastUser',nu);S.isDefault=false;ls.set('isDef',false);toast('Login changed');closeSub(true);}
     catch(e){toast(e.message,true);t.disabled=false;}
   },
   async notifToggle(){const on=!ls.get('notif',true);ls.set('notif',on);if(on)await askNotifPermission();render();},
@@ -912,9 +1073,10 @@ document.addEventListener('input',e=>{
 
 /* ---------- start ---------- */
 LOCKED=!!(CR&&ls.get('bio',false)&&NB());
+if(CR){cacheLoad();S.isDefault=!!ls.get('isDef',false);}   // show the last saved data at once, then check online
 render();
 dlPoll();
-if(LOCKED) unlock(); else if(CR){ refresh(); startPolling(); checkUpdate(); }
+if(LOCKED) unlock(); else if(CR){ refresh(S.loaded); startPolling(); checkUpdate(); }
 </script>
 <!-- ADMIN-END -->
 <script src="config.js"></script>
@@ -1092,9 +1254,8 @@ let RV=5;
       catch(e){res={ok:false,error:'Could not reach the server. Please try again.'};}}
     b.disabled=false; b.textContent='Submit review';
     if(!res.ok){m.textContent=res.error||'Something went wrong.';m.className='msg err';return;}
-    DATA.reviews=[{Name:name,Text:text,Rating:RV}].concat(DATA.reviews||[]); render();
     $('rvForm').style.display='none'; $('rvOpen').style.display='none';
-    $('rvOpen').parentNode.innerHTML='<p style="font-weight:700">Thank you! Your review is now on our website.</p>';
+    $('rvOpen').parentNode.innerHTML='<p style="font-weight:700">Thank you! Your review will appear on our website after we approve it.</p>';
   });
   if(/[?&]review=1/.test(location.search)){setTimeout(()=>{$('rvOpen').click();$('reviews').scrollIntoView();},500);}
 })();
