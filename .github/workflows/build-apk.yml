@@ -76,6 +76,19 @@ jobs:
           cp app/icon.png assets/icon-foreground.png
           npx capacitor-assets generate --android --iconBackgroundColor '#f5a800' --iconBackgroundColorDark '#f5a800'
 
+      - name: Fix launcher icon references (background as a colour, not a missing image)
+        run: |
+          RES=android/app/src/main/res
+          mkdir -p $RES/values
+          printf '<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">#f5a800</color>\n</resources>\n' > $RES/values/ic_launcher_background.xml
+          for f in $RES/mipmap-anydpi-v26/*.xml; do
+            [ -f "$f" ] && sed -i 's#@mipmap/ic_launcher_background#@color/ic_launcher_background#g' "$f"
+          done
+          # if a generated foreground image is missing, fall back to the standard one
+          for f in $RES/mipmap-anydpi-v26/*.xml; do
+            [ -f "$f" ] && grep -q '@mipmap/ic_launcher_foreground' "$f" && ! ls $RES/mipmap-*/ic_launcher_foreground.png >/dev/null 2>&1 && rm -f "$f"
+          done || true
+
       - name: Version and permissions (notifications, camera for work photos)
         run: |
           sed -i "s/versionCode 1/versionCode ${{ github.run_number }}/; s/versionName \"1.0\"/versionName \"${{ github.run_number }}\"/" android/app/build.gradle
