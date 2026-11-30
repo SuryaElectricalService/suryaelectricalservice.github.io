@@ -154,11 +154,24 @@ footer{border-top:1px solid var(--line);padding:28px 0;text-align:center;color:v
 /* floating buttons */
 .fab{position:fixed;right:18px;z-index:60;width:52px;height:52px;border-radius:50%;border:0;cursor:pointer;display:grid;place-items:center;font-size:1.4rem;box-shadow:0 8px 22px rgba(0,0,0,.25)}
 #wa{bottom:20px;background:#25d366;color:#fff}
+.ic-wa{width:1.2em;height:1.2em;fill:currentColor;vertical-align:-.25em;margin-right:6px;flex:none}
+#wa .ic-wa{width:30px;height:30px;margin:0}
+.acw{position:relative}
+.asug{position:absolute;left:0;right:0;top:100%;z-index:30;margin-top:4px;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 28px rgba(0,0,0,.2);overflow:hidden}
+.asug button{display:block;width:100%;text-align:left;padding:11px 14px;background:none;border:0;border-bottom:1px solid var(--line);cursor:pointer;font-size:.92rem}
+.asug button:last-child{border-bottom:0}
+.asug button:hover{background:var(--bg)}
+.locbtn{margin-top:8px;padding:9px 14px;border-radius:99px;border:1.5px solid var(--line);background:var(--card);cursor:pointer;font-weight:600;font-size:.9rem}
+.fhint{font-size:.82rem;color:#c62828;margin-top:5px;display:none}
+.gal img{cursor:zoom-in}
+.lb{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.88);display:grid;place-items:center;padding:14px;cursor:zoom-out}
+.lb img{max-width:100%;max-height:100%;border-radius:12px}
 #top{bottom:84px;background:var(--accent);color:var(--accent-ink);font-weight:800;opacity:0;pointer-events:none;transform:translateY(10px);transition:opacity .25s,transform .25s}
 #top.show{opacity:1;pointer-events:auto;transform:none}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-wa" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></symbol></svg>
 
 <div class="notice" id="notice"></div>
 <header>
@@ -242,13 +255,15 @@ footer{border-top:1px solid var(--line);padding:28px 0;text-align:center;color:v
           <label for="fName">Your name<span class="hi">आपका नाम</span></label>
           <input id="fName" required maxlength="80" autocomplete="name">
           <label for="fPhone">Mobile number<span class="hi">मोबाइल नंबर</span></label>
-          <input id="fPhone" type="tel" inputmode="numeric" required autocomplete="tel" placeholder="10-digit mobile">
+          <input id="fPhone" type="tel" inputmode="numeric" maxlength="20" required autocomplete="tel" placeholder="10-digit mobile">
+          <div class="fhint" id="phHint">Enter a valid 10-digit mobile number (starts with 6, 7, 8 or 9).</div>
           <label for="fService">Service<span class="hi">सेवा</span></label>
           <select id="fService"></select>
           <label for="fSlot">Preferred slot<span class="hi">समय चुनें</span></label>
           <select id="fSlot"></select>
           <label for="fAddr">Address<span class="hi">पता</span></label>
-          <input id="fAddr" maxlength="200" autocomplete="street-address">
+          <div class="acw"><input id="fAddr" maxlength="200" autocomplete="off" placeholder="Start typing your area, colony or landmark"><div class="asug" id="aSug" hidden></div></div>
+          <button type="button" class="locbtn" id="locBtn">&#128205; Use my current location</button>
           <label for="fNotes">Details (optional)</label>
           <textarea id="fNotes" maxlength="300" placeholder="Tell us about the problem"></textarea>
           <input id="fWeb" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
@@ -266,9 +281,9 @@ footer{border-top:1px solid var(--line);padding:28px 0;text-align:center;color:v
 <div class="mbar">
   <a class="p" href="#book">Book</a>
   <a id="mCall" href="#">&#128222; Call</a>
-  <a class="w" id="mWa" href="#" target="_blank" rel="noopener">WhatsApp</a>
+  <a class="w" id="mWa" href="#" target="_blank" rel="noopener"><svg class="ic-wa" aria-hidden="true"><use href="#i-wa"/></svg>WhatsApp</a>
 </div>
-<a class="fab" id="wa" href="#" target="_blank" rel="noopener" aria-label="WhatsApp">&#128172;</a>
+<a class="fab" id="wa" href="#" target="_blank" rel="noopener" aria-label="WhatsApp"><svg class="ic-wa" aria-hidden="true"><use href="#i-wa"/></svg></a>
 <button class="fab" id="top" aria-label="Scroll to top">&#8593;</button>
 
 <!-- ADMIN-START: the admin app used by the Android app. Do not edit between ADMIN-START and ADMIN-END. -->
@@ -358,6 +373,18 @@ const ls = {get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.p
 let API = ls.get('api', '') || window.SITE_API || '', CR = ls.get('cr', null);   // the /exec link is typed into the app, never stored in code
 let S = {bookings:[],slots:[],settings:{},services:[],reviews:[],gallery:[],isDefault:false,loaded:false,update:null,busy:false};
 let ui = {tab:'home',sub:'',filter:'New',q:'',rows:[],est:{name:'',phone:'',gst:0,notes:'',items:[{d:'',q:1,r:''}]}};
+/* fingerprint / phone-lock to open the app (plugin: capacitor-native-biometric) */
+const NB=()=>window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.NativeBiometric;
+let LOCKED=false, bioBusy=false, hiddenAt=0;
+async function bioAsk(){
+  const n=NB(); if(!n) return true;
+  bioBusy=true;
+  try{await n.verifyIdentity({reason:'Open the admin app',title:'Unlock Admin',subtitle:'Use your fingerprint or phone lock',useFallback:true,maxAttempts:5});return true;}
+  catch(e){return false;}
+  finally{setTimeout(()=>{bioBusy=false;hiddenAt=0;},800);}
+}
+async function unlock(){ if(await bioAsk()){LOCKED=false;render();refresh();startPolling();checkUpdate();} }
+function lockView(){return '<div class="login"><div class="logo">🔒</div><h1>Locked</h1><p class="muted">Use your fingerprint to open the app</p><button class="btn pri full" style="margin-top:18px" data-a="unlock">Unlock</button></div>';}
 const ICONS = ['wiring','light','board','power','camera','bolt'];
 const LISTS = {
   services:{sheet:'Services',title:'Services',cols:[['Name','Service name'],['Description','Short description'],['Price','Price, e.g. From Rs 150'],['Icon','',ICONS]]},
@@ -511,7 +538,11 @@ function logout(silent){
 let pollT=null;
 function startPolling(){stopPolling();pollT=setInterval(()=>refresh(true,true),60000);}
 function stopPolling(){clearInterval(pollT);pollT=null;}
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&CR)refresh(true,true);});
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){ if(!bioBusy) hiddenAt=Date.now(); return; }
+  if(CR&&!bioBusy&&hiddenAt&&ls.get('bio',false)&&NB()&&Date.now()-hiddenAt>60000){hiddenAt=0;LOCKED=true;stopPolling();render();unlock();return;}
+  hiddenAt=0; if(CR&&!LOCKED)refresh(true,true);
+});
 
 /* ---------- views ---------- */
 function bookingWhen(b){return b.Date?fmtDay(b.Date)+' · '+b.Time:'No slot (enquiry)';}
@@ -652,6 +683,7 @@ function subView(){
     const th=ls.get('theme','auto');
     return '<div class="card"><b>Theme</b><div class="row">'+['auto','light','dark'].map(t=>'<button class="btn'+(th===t?' pri':'')+'" data-a="theme" data-t="'+t+'">'+t+'</button>').join('')+'</div></div>'+
      '<div class="card"><b>Updates</b><p class="muted">'+(BUILD?'You have build '+BUILD+'.':'Dev build.')+'</p><div class="row"><button class="btn" data-a="chkUpd" id="chkBtn">Check for updates</button></div></div>'+
+     '<div class="card"><b>Fingerprint lock</b><p class="muted">'+(NB()?'Ask for your fingerprint (or phone lock) when the app opens.':'Not available on this device.')+'</p>'+(NB()?'<div class="row"><button class="btn'+(ls.get('bio',false)?' pri':'')+'" data-a="bioToggle">'+(ls.get('bio',false)?'On - tap to turn off':'Turn on')+'</button></div>':'')+'</div>'+
      '<div class="card"><b>Server</b><p class="muted" style="word-break:break-all">'+esc(API)+'</p><div class="row"><button class="btn" data-a="changeUrl2">Change URL</button></div></div>';
   }
   return '';
@@ -659,6 +691,7 @@ function subView(){
 const TITLES={home:'Dashboard',bookings:'Bookings',slots:'Slots',estimate:'Estimate',more:'More'};
 function render(onlySpin){
   const root=$('root');
+  if(LOCKED){root.innerHTML=lockView();return;}
   if(!CR){root.innerHTML=loginView();return;}
   const sub=ui.sub, nNew=S.bookings.filter(b=>b.Status==='New').length;
   const title=sub?((LISTS[sub]&&LISTS[sub].title)||{site:'Business & contact',look:'Look & style',alerts:'Alerts',account:'Login & password',app:'App settings'}[sub]):TITLES[ui.tab];
@@ -767,6 +800,13 @@ const A={
   },
   async notifToggle(){const on=!ls.get('notif',true);ls.set('notif',on);if(on)await askNotifPermission();render();},
   async notifTest(){const ok=await askNotifPermission();if(!ok){toast('Notifications are blocked. Allow them in phone settings.',true);return;}notify('Test','Notifications are working');toast('Test sent');},
+  unlock,
+  async bioToggle(){
+    if(ls.get('bio',false)){ls.set('bio',false);render();return;}
+    const n=NB(); if(!n){toast('Fingerprint is not available here',true);return;}
+    try{const r=await n.isAvailable({useFallback:true}); if(!r.isAvailable){toast('Set up a fingerprint or screen lock in phone settings first',true);return;}}catch(e){toast('Fingerprint is not available here',true);return;}
+    if(await bioAsk()){ls.set('bio',true);toast('Fingerprint lock is on');render();} else toast('Could not verify. Lock not turned on.',true);
+  },
   theme(t){ls.set('theme',t.dataset.t);setTheme();render();}
 };
 document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t)return;const f=A[t.dataset.a];if(f)f(t);});
@@ -783,8 +823,9 @@ document.addEventListener('input',e=>{
 });
 
 /* ---------- start ---------- */
+LOCKED=!!(CR&&ls.get('bio',false)&&NB());
 render();
-if(CR){ refresh(); startPolling(); checkUpdate(); }
+if(LOCKED) unlock(); else if(CR){ refresh(); startPolling(); checkUpdate(); }
 </script>
 <!-- ADMIN-END -->
 <script src="config.js"></script>
@@ -890,7 +931,8 @@ function render(){
 
   const g=(DATA.gallery||[]).filter(x=>/^(https:\/\/|images\/)/.test(x.ImageURL));
   $('gallery').innerHTML=g.map(x=>'<figure><img loading="lazy" onerror="this.parentNode.remove()" src="'+esc(x.ImageURL)+'" alt="'+esc(x.Caption)+'"><figcaption>'+esc(x.Caption)+'</figcaption></figure>').join('');
-  $('work').style.display=g.length?'':'none'; $('navWork').parentNode.style.display=g.length?'':'none';
+  if(!g.length) $('gallery').innerHTML='<p class="sub" style="grid-column:1/-1">Photos of our recent work will be added here soon.</p>';
+  $('work').style.display=''; $('navWork').parentNode.style.display='';
 
   const r=DATA.reviews||[];
   $('reviewGrid').innerHTML=r.map(x=>'<div class="card"><div class="stars">'+'\u2605'.repeat(Math.min(5,Number(x.Rating)||5))+'</div><p>'+esc(x.Text)+'</p><div class="who">'+esc(x.Name)+'</div></div>').join('');
@@ -919,6 +961,50 @@ async function load(){
   document.body.classList.remove('loading');
 }
 
+/* ---------- Gallery: tap a photo to enlarge ---------- */
+$('gallery').addEventListener('click',e=>{const i=e.target.closest('img');if(!i)return;const o=document.createElement('div');o.className='lb';o.innerHTML='<img alt="">';o.firstChild.src=i.src;o.onclick=()=>o.remove();document.body.appendChild(o);});
+
+/* ---------- Phone check ---------- */
+function cleanPhone(v){
+  let d=String(v||'').replace(/\D/g,'');
+  if(d.length>=12&&d.startsWith('91'))d=d.slice(2); else if(d.length===11&&d[0]==='0')d=d.slice(1);
+  return d.slice(0,10);
+}
+function goodPhone(p){return /^[6-9]\d{9}$/.test(p)&&!/^(\d)\1{9}$/.test(p)&&p!=='9876543210';}
+$('fPhone').addEventListener('input',e=>{const c=cleanPhone(e.target.value);if(e.target.value!==c)e.target.value=c;$('phHint').style.display='none';});
+$('fPhone').addEventListener('blur',e=>{const c=e.target.value;$('phHint').style.display=c&&!goodPhone(c)?'block':'none';});
+
+/* ---------- Address: suggestions while typing + current location (free OpenStreetMap data via Photon) ---------- */
+let GEO='';
+(function(){
+  const inp=$('fAddr'),box=$('aSug'),lb=$('locBtn');let t=null,seq=0;
+  const line=p=>{const a=[p.name,p.street?((p.housenumber?p.housenumber+' ':'')+p.street):'',p.district||p.suburb,p.city||p.county,p.state,p.postcode].filter(Boolean);return a.filter((x,i)=>a.indexOf(x)===i).join(', ');};
+  const hide=()=>{box.hidden=true;box.innerHTML='';};
+  inp.addEventListener('input',()=>{
+    GEO=''; clearTimeout(t); const q=inp.value.trim(); if(q.length<3){hide();return;}
+    t=setTimeout(async()=>{const my=++seq;try{
+      const r=await fetch('https://photon.komoot.io/api/?limit=5&lang=en&bbox=68,6,98,37.5&q='+encodeURIComponent(q));
+      const j=await r.json(); if(my!==seq)return;
+      const items=(j.features||[]).map(f=>line(f.properties||{})).filter(Boolean);
+      box.innerHTML=items.map(x=>'<button type="button">'+esc(x)+'</button>').join(''); box.hidden=!items.length;
+    }catch(e){hide();}},400);
+  });
+  box.addEventListener('mousedown',e=>e.preventDefault());
+  box.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;inp.value=b.textContent;hide();});
+  document.addEventListener('click',e=>{if(!e.target.closest('.acw'))hide();});
+  lb.addEventListener('click',()=>{
+    const m=$('msg');
+    if(!navigator.geolocation){m.textContent='Location is not available on this device. Please type your address.';m.className='msg err';return;}
+    lb.disabled=true; lb.textContent='Finding your location...';
+    navigator.geolocation.getCurrentPosition(async pos=>{
+      const la=pos.coords.latitude.toFixed(6),lo=pos.coords.longitude.toFixed(6); GEO=la+','+lo;
+      try{const r=await fetch('https://photon.komoot.io/reverse?lang=en&lat='+la+'&lon='+lo);const j=await r.json();const f=(j.features||[])[0];inp.value=f?line(f.properties||{}):'My location ('+GEO+')';}
+      catch(e){inp.value='My location ('+GEO+')';}
+      hide(); lb.disabled=false; lb.textContent='\uD83D\uDCCD Use my current location'; m.className='msg';
+    },()=>{lb.disabled=false;lb.textContent='\uD83D\uDCCD Use my current location';m.textContent='Could not get your location. Allow location access, or type your address.';m.className='msg err';},{enableHighAccuracy:true,timeout:15000,maximumAge:60000});
+  });
+})();
+
 /* ---------- Booking ---------- */
 $('bookForm').addEventListener('submit',async ev=>{
   ev.preventDefault();
@@ -927,11 +1013,11 @@ $('bookForm').addEventListener('submit',async ev=>{
   const name=$('fName').value.trim();
   let phone=$('fPhone').value.replace(/\D/g,'');
   if(phone.length===12&&phone.startsWith('91'))phone=phone.slice(2); else if(phone.length===11&&phone[0]==='0')phone=phone.slice(1);
-  if(!name||!/^[6-9]\d{9}$/.test(phone)){msg.textContent='Please enter your name and a valid 10-digit mobile number.';msg.className='msg err';return;}
+  if(!name||!goodPhone(phone)){msg.textContent='Please enter your name and a valid 10-digit mobile number (not repeated digits like 9999999999).';msg.className='msg err';return;}
   const sv=$('fSlot').value;
   if((DATA.slots||[]).length&&!sv){msg.textContent='Please select a slot, or choose "No preferred slot".';msg.className='msg err';return;}
   const opt=$('fSlot').selectedOptions[0];
-  const body={action:'book',name,phone,service:$('fService').value,address:$('fAddr').value.trim(),notes:$('fNotes').value.trim(),slotRow:sv==='none'?'':sv};
+  const body={action:'book',name,phone,service:$('fService').value,address:$('fAddr').value.trim(),notes:((GEO?'Map: https://maps.google.com/?q='+GEO+'\n':'')+$('fNotes').value.trim()).slice(0,300),slotRow:sv==='none'?'':sv};
   btn.disabled=true; btn.textContent='Sending...';
   let res={ok:true,id:'DEMO',date:opt&&opt.dataset.d||'',time:opt&&opt.dataset.t||''};
   if(API_URL){
@@ -947,7 +1033,7 @@ $('bookForm').addEventListener('submit',async ev=>{
   $('bookForm').style.display='none';
   const box=$('okBox'); box.style.display='block';
   box.innerHTML='<div style="font-size:2.6rem">&#9989;</div><h3>Request received</h3><p>Booking ID <b>'+esc(res.id)+'</b>. We will confirm shortly. Send the details on WhatsApp to get a faster reply.</p>'+
-    '<a class="btn btn-wa" target="_blank" rel="noopener" href="https://wa.me/'+WA+'?text='+encodeURIComponent(text)+'">Send on WhatsApp</a>'+
+    '<a class="btn btn-wa" target="_blank" rel="noopener" href="https://wa.me/'+WA+'?text='+encodeURIComponent(text)+'"><svg class="ic-wa" aria-hidden="true"><use href="#i-wa"/></svg>Send on WhatsApp</a>'+
     '<p style="margin-top:16px"><a href="#book" onclick="location.reload()" style="text-decoration:underline">Make another booking</a></p>';
 });
 
