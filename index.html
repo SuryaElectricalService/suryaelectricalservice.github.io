@@ -89,6 +89,45 @@ h2{font-size:clamp(1.6rem,4vw,2.1rem);margin-bottom:8px;letter-spacing:-.02em}
 .btn-primary{background:var(--accent);color:var(--accent-ink);box-shadow:0 6px 18px color-mix(in srgb,var(--accent) 35%,transparent)}
 .btn-ghost{background:transparent;border:1.5px solid var(--line);color:var(--text)}
 .btn-wa{background:#25d366;color:#fff}
+/* in dark mode a few sections stay light, so the page is not one dark block */
+[data-theme="dark"] .lite{--bg:color-mix(in srgb,var(--accent) 6%,#f6f8fc);--card:#ffffff;--text:#101827;--muted:#566075;--line:#e3e8f0;--shadow:0 6px 22px rgba(15,23,42,.10);background:var(--bg);color:var(--text)}
+[data-theme="dark"] .lite .btn-primary{color:var(--accent-ink)}
+/* emergency strip, festival popup, FAQ, before/after */
+.emg{display:block;background:#c81e1e;color:#fff;text-align:center;font-weight:700;padding:10px 14px;font-size:.95rem;text-decoration:none}
+.emg:hover{background:#a51818}
+#pop{display:none;position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.6);align-items:center;justify-content:center;padding:20px}
+#pop.show{display:flex}
+#pop .pbox{position:relative;max-width:380px;width:100%;background:var(--card);color:var(--text);border-radius:var(--r);padding:28px 22px 22px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.4);border-top:6px solid var(--accent)}
+#pop .px{position:absolute;right:10px;top:6px;border:0;background:none;color:var(--muted);font-size:1.8rem;cursor:pointer;line-height:1}
+#pop h3{font-size:1.4rem;margin-bottom:8px}#pop p{color:var(--muted);margin-bottom:18px;white-space:pre-line}
+.fq{background:var(--card);border:1px solid var(--line);border-radius:var(--rb);margin-bottom:10px;overflow:hidden}
+.fq summary{cursor:pointer;padding:15px 18px;font-weight:600;list-style:none;display:flex;justify-content:space-between;gap:12px}
+.fq summary::-webkit-details-marker{display:none}
+.fq summary::after{content:"+";color:var(--accent);font-size:1.3rem;line-height:1}
+.fq[open] summary::after{content:"\2212"}
+.fq p{padding:0 18px 16px;color:var(--muted)}
+.ba-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:18px}
+.ba{margin:0}
+.bac{position:relative;height:250px;border-radius:var(--r);overflow:hidden;background:var(--line)}
+.bac img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.bac .bl,.bac .al{position:absolute;top:10px;z-index:2;background:rgba(0,0,0,.6);color:#fff;font-size:.75rem;font-weight:700;padding:4px 10px;border-radius:99px}
+.bac .bl{left:10px}.bac .al{right:10px}
+.bac .bh{position:absolute;top:0;bottom:0;width:3px;margin-left:-1.5px;background:#fff;z-index:2;box-shadow:0 0 6px rgba(0,0,0,.5)}
+.ba input[type=range]{width:100%;margin-top:10px;accent-color:var(--accent)}
+.ba figcaption{text-align:center;color:var(--muted);font-size:.9rem}
+/* shop closed: full-screen notice */
+#closed{display:none;position:fixed;inset:0;z-index:9999;overflow:hidden;color:#fff;text-align:center;padding:24px;align-items:center;justify-content:center;flex-direction:column;
+ background:radial-gradient(1.5px 1.5px at 12% 18%,#fff,transparent),radial-gradient(1px 1px at 28% 62%,#fff,transparent),radial-gradient(2px 2px at 44% 12%,#fff,transparent),radial-gradient(1px 1px at 63% 38%,#fff,transparent),radial-gradient(1.5px 1.5px at 78% 76%,#fff,transparent),radial-gradient(1px 1px at 90% 22%,#fff,transparent),radial-gradient(1px 1px at 18% 84%,#fff,transparent),radial-gradient(2px 2px at 55% 88%,#fff,transparent),radial-gradient(ellipse at 50% 120%,#3b1d6e 0%,#0b1030 55%,#04061a 100%)}
+#closed.show{display:flex}
+#closed .planet{position:absolute;right:-60px;top:70px;width:190px;height:190px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#ffb86b,#d8571f 60%,#6b1d0d);box-shadow:inset -18px -14px 30px rgba(0,0,0,.45),0 0 60px rgba(255,140,60,.25)}
+#closed .planet::after{content:"";position:absolute;left:-40px;right:-40px;top:78px;height:34px;border:5px solid rgba(255,220,170,.55);border-radius:50%;transform:rotate(-16deg)}
+#closed .moon{position:absolute;left:24px;bottom:90px;width:56px;height:56px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#f4f4f4,#9a9aa8);box-shadow:inset -8px -6px 12px rgba(0,0,0,.4)}
+#closed .rocket{font-size:76px;animation:fly 3.2s ease-in-out infinite}
+@keyframes fly{0%,100%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-16px) rotate(6deg)}}
+#closed h2{font-size:clamp(1.7rem,6vw,2.6rem);margin:14px 0 8px;color:#fff}
+#closed p{max-width:420px;color:#cfd6f5;margin-bottom:22px;line-height:1.5}
+#closed .btn{position:relative}
+@media(prefers-reduced-motion:reduce){#closed .rocket{animation:none}}
 /* header */
 header{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
 .nav{display:flex;align-items:center;justify-content:space-between;height:64px}
@@ -102,10 +141,18 @@ nav a.l{color:var(--muted);font-weight:500}
 nav a.l:hover{color:var(--text)}
 .icon-btn{width:40px;height:40px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--text);cursor:pointer;font-size:1.1rem}
 #menuBtn{display:none}
+nav a.l.on{color:var(--text);box-shadow:inset 0 -2px 0 var(--accent)}
+section,.hero{scroll-margin-top:70px}
 @media(max-width:760px){
-  #menuBtn{display:block}
-  nav ul{display:none;position:absolute;left:0;right:0;top:64px;background:var(--bg);flex-direction:column;padding:18px 20px;gap:16px;border-bottom:1px solid var(--line)}
-  nav ul.open{display:flex}
+  /* phones: logo row on top, a swipeable row of links under it. The header stays at the top while scrolling. */
+  .nav{height:auto;flex-wrap:wrap;padding-top:8px;padding-bottom:0}
+  .nav>nav{order:3;width:100%;margin:0 -4px}
+  nav ul{gap:4px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  nav ul::-webkit-scrollbar{display:none}
+  nav ul li{flex:none}
+  nav a.l{display:block;padding:9px 12px;font-size:.95rem;white-space:nowrap}
+  nav ul li:last-child{display:none}
+  section,.hero{scroll-margin-top:112px}
 }
 /* hero */
 .hero{background:var(--pat),var(--hero);background-size:64px 64px,auto;padding:72px 0 56px}
@@ -157,12 +204,15 @@ footer{border-top:1px solid var(--line);padding:28px 0;text-align:center;color:v
 .ic-wa{width:1.2em;height:1.2em;fill:currentColor;vertical-align:-.25em;margin-right:6px;flex:none}
 #wa .ic-wa{width:30px;height:30px;margin:0}
 #slides{padding:14px 0 0}
-.slides{position:relative;display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:0 16px;-webkit-overflow-scrolling:touch}
-.slides::-webkit-scrollbar{display:none}
-.slides figure{position:relative;flex:0 0 min(86%,540px);height:220px;margin:0;border-radius:var(--r);overflow:hidden;scroll-snap-align:center;background:var(--line);cursor:zoom-in}
+.slides{position:relative;margin:0 16px;height:230px;border-radius:var(--r);overflow:hidden;background:var(--line);touch-action:pan-y}
+.slides figure{position:absolute;inset:0;margin:0;opacity:0;transition:opacity .9s ease;cursor:zoom-in}
+.slides figure.on{opacity:1;z-index:1}
 .slides img{width:100%;height:100%;object-fit:cover;display:block}
-.slides figcaption{position:absolute;left:0;right:0;bottom:0;padding:22px 12px 9px;color:#fff;font-size:.85rem;background:linear-gradient(transparent,rgba(0,0,0,.6))}
-@media(min-width:800px){.slides figure{height:320px}}
+.slides figcaption{position:absolute;left:0;right:0;bottom:0;padding:26px 14px 12px;color:#fff;font-size:.9rem;background:linear-gradient(transparent,rgba(0,0,0,.6))}
+.sdots{position:absolute;top:10px;left:0;right:0;z-index:2;display:flex;justify-content:center;gap:6px;pointer-events:none}
+.sdots i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.5);box-shadow:0 0 3px rgba(0,0,0,.5)}
+.sdots i.on{background:#fff;width:18px;border-radius:4px}
+@media(min-width:800px){.slides{height:380px;max-width:960px;margin:0 auto}}
 .rvStars{display:flex;gap:2px}
 .rvStars button{background:none;border:0;font-size:2.1rem;line-height:1;color:var(--line);cursor:pointer;padding:2px}
 .rvStars button.on{color:var(--accent)}
@@ -183,7 +233,10 @@ footer{border-top:1px solid var(--line);padding:28px 0;text-align:center;color:v
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-wa" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></symbol></svg>
 
+<div id="closed"><div class="planet"></div><div class="moon"></div><div class="rocket">&#128640;</div><h2 id="closedTitle">We will be back soon</h2><p id="closedMsg"></p><a class="btn btn-primary" id="closedCall" href="#" style="display:none">Call us</a></div>
+<a class="emg" id="emg" href="#" style="display:none"></a>
 <div class="notice" id="notice"></div>
+<div id="pop"><div class="pbox"><button class="px" id="popX" aria-label="Close">&times;</button><h3 id="popT"></h3><p id="popP"></p><a class="btn btn-primary" href="#book" id="popGo">Book now</a></div></div>
 <header>
   <div class="wrap nav">
     <a href="#home" class="logo"><i id="logoI">&#9889;</i><span id="bizName"></span></a>
@@ -192,6 +245,7 @@ footer{border-top:1px solid var(--line);padding:28px 0;text-align:center;color:v
         <li><a class="l" href="#services">Services</a></li>
         <li><a class="l" href="#work" id="navWork">Our Work</a></li>
         <li><a class="l" href="#reviews" id="navReviews">Reviews</a></li>
+        <li><a class="l" href="#faq" id="navFaq" style="display:none">FAQ</a></li>
         <li><a class="l" href="#contact">Contact</a></li>
         <li><a class="btn btn-primary" href="#book" style="padding:9px 18px">Book Now<span class="hi">अभी बुक करें</span></a></li>
       </ul>
@@ -226,7 +280,7 @@ footer{border-top:1px solid var(--line);padding:28px 0;text-align:center;color:v
     </div>
   </div>
 
-  <section id="services">
+  <section id="services" class="lite">
     <div class="wrap">
       <h2>Our Services<span class="hi">हमारी सेवाएं</span></h2>
       <p class="sub">From a single fan to a full building, done neatly and safely.</p>
@@ -239,10 +293,11 @@ footer{border-top:1px solid var(--line);padding:28px 0;text-align:center;color:v
       <h2>Our Work<span class="hi">हमारा काम</span></h2>
       <p class="sub">A few recent jobs.</p>
       <div class="gal" id="gallery"></div>
+      <div id="baWrap" style="display:none;margin-top:36px"><h3 style="margin-bottom:14px">Before &amp; After</h3><div class="ba-grid" id="baGrid"></div></div>
     </div>
   </section>
 
-  <section id="reviews">
+  <section id="reviews" class="lite">
     <div class="wrap">
       <h2>What Customers Say<span class="hi">ग्राहकों की राय</span></h2>
       <p class="sub">Real feedback from real customers.</p>
@@ -262,6 +317,8 @@ footer{border-top:1px solid var(--line);padding:28px 0;text-align:center;color:v
     </div>
   </section>
 
+  <section id="faq" style="display:none"><div class="wrap"><h2>Questions &amp; Safety Tips</h2><p class="sub">Quick answers, and what to do in an electrical emergency.</p><div id="faqList" style="max-width:760px"></div></div></section>
+
   <section id="book" style="background:color-mix(in srgb,var(--card) 50%,var(--bg))">
     <div class="wrap book">
       <div>
@@ -271,6 +328,8 @@ footer{border-top:1px solid var(--line);padding:28px 0;text-align:center;color:v
           <li>&#128222;<div><b>Phone</b><br><span id="infoPhone">-</span></div></li>
           <li>&#128205;<div><b>Address</b><br><span id="infoAddr">-</span></div></li>
           <li>&#128339;<div><b>Working hours</b><br><span id="infoHours">-</span></div></li>
+          <li id="infoAreaLi" style="display:none">&#128666;<div><b>Service area</b><br><span id="infoArea"></span></div></li>
+          <li id="mapLi" style="display:none"><a class="btn btn-ghost" id="mapBtn" target="_blank" rel="noopener" href="#">&#128205; Get directions on Google Maps</a></li>
         </ul>
       </div>
       <div>
@@ -401,7 +460,7 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ls = {get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 let API = ls.get('api', '') || window.SITE_API || '', CR = ls.get('cr', null);   // the /exec link is typed into the app, never stored in code
-let S = {bookings:[],slots:[],settings:{},services:[],reviews:[],gallery:[],isDefault:false,loaded:false,update:null,busy:false};
+let S = {bookings:[],slots:[],settings:{},services:[],reviews:[],gallery:[],faq:[],ba:[],visits:[],isDefault:false,loaded:false,update:null,busy:false};
 if(BUILD){const u=ls.get('updInfo',null);if(u&&u.n>BUILD)S.update=u;}   // remembered, so the banner shows even without internet
 let ui = {tab:'home',sub:'',filter:'New',q:'',rows:[],est:{name:'',phone:'',gst:0,notes:'',items:[{d:'',q:1,r:''}]}};
 /* ---------- instant open: the last data is kept on the phone, and a copy is saved in a folder ---------- */
@@ -409,8 +468,8 @@ const FS=()=>window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.Filesystem;
 const BK_FILE='ElectricianAdmin/backup.json';
 const BK_DIRS=[['DOCUMENTS','Documents folder'],['EXTERNAL','App folder on phone storage'],['DATA','App private storage']];
 let bkLast='', bkInfo=ls.get('bkInfo',null);
-function snapshot(){return {at:Date.now(),bookings:S.bookings,slots:S.slots,settings:S.settings,services:S.services,reviews:S.reviews,gallery:S.gallery};}
-function applySnap(c){Object.assign(S,{bookings:c.bookings||[],slots:c.slots||[],settings:c.settings||{},services:c.services||[],reviews:c.reviews||[],gallery:c.gallery||[],loaded:true,fromCache:c.at||1});}
+function snapshot(){return {at:Date.now(),bookings:S.bookings,slots:S.slots,settings:S.settings,services:S.services,reviews:S.reviews,gallery:S.gallery,faq:S.faq,ba:S.ba,visits:S.visits};}
+function applySnap(c){Object.assign(S,{bookings:c.bookings||[],slots:c.slots||[],settings:c.settings||{},services:c.services||[],reviews:c.reviews||[],gallery:c.gallery||[],faq:c.faq||[],ba:c.ba||[],visits:c.visits||[],loaded:true,fromCache:c.at||1});}
 function cacheLoad(){const c=ls.get('cache',null);if(c&&Array.isArray(c.bookings)){applySnap(c);return true;}return false;}
 function ago(t){if(!t)return '';const m=Math.round((Date.now()-t)/60000);return m<1?'just now':m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':new Date(t).toLocaleDateString('en-IN',{day:'numeric',month:'short'});}
 async function bkWrite(force){
@@ -448,7 +507,9 @@ const ICONS = ['wiring','light','board','power','camera','bolt'];
 const LISTS = {
   services:{sheet:'Services',title:'Services',cols:[['Name','Service name'],['Description','Short description'],['Price','Price, e.g. From Rs 150'],['Icon','',ICONS],['Status','',['Showing','Hidden']]]},
   reviews:{sheet:'Reviews',title:'Reviews',cols:[['Name','Customer name'],['Text','Review text'],['Rating','Stars 1-5']]},
-  gallery:{sheet:'Gallery',title:'Work photos',cols:[['ImageURL','Photo link'],['Caption','Caption']]}
+  gallery:{sheet:'Gallery',title:'Work photos',cols:[['ImageURL','Photo link'],['Caption','Caption']]},
+  faq:{sheet:'FAQ',title:'FAQ & safety tips',cols:[['Question','Question, e.g. Do you give estimates?'],['Answer','Answer']]},
+  ba:{sheet:'BeforeAfter',title:'Before & after',cols:[['Before',''],['After',''],['Caption','Caption']]}
 };
 const STYLES=[['default','Modern Yellow','#f5a800','#0f172a','#f8f9fb'],['saffron','Saffron (traditional)','#e8590c','#3b1d0e','#fff7ec'],['royal','Royal Blue & Gold','#b8860b','#0e1a38','#f6f3ec'],['green','Green & Tricolour','#138808','#10311a','#f4faf4'],['bold','Bold Red','#d62828','#111111','#f5f5f5']];
 const DEF_BADGE='Licensed & Trusted Electrician';
@@ -500,6 +561,17 @@ async function pickPhotos(){
     catch(e){ if(isCancel(e)) return; }
   }
   $('fileGal').click();
+}
+async function pickOne(){
+  const c=CAM();
+  if(c&&c.pickImages){
+    try{const r=await c.pickImages({quality:90,limit:1}); const p=(r.photos||[])[0]; return p?await (await fetch(p.webPath)).blob():null;}
+    catch(e){ if(isCancel(e)) return null; }
+  }
+  return await new Promise(res=>{const i=$('fileOne');
+    const done=f=>{i.removeEventListener('change',ch);i.removeEventListener('cancel',ca);res(f);};
+    const ch=()=>{const f=i.files[0]||null;i.value='';done(f);}, ca=()=>done(null);
+    i.addEventListener('change',ch);i.addEventListener('cancel',ca);i.click();});
 }
 async function takePhoto(){
   const c=CAM();
@@ -564,7 +636,7 @@ function checkNew(){
   ls.set('seen',ids);
   const rn=(S.reviews||[]).length, rs=ls.get('seenRv',null);
   if(rs===null){ls.set('seenRv',rn);}
-  else{ if(rn>rs&&ls.get('notif',true)){const r=S.reviews[S.reviews.length-1]||{};notify('New review to approve: '+(r.Name||'a customer'),String(r.Text||'').slice(0,80),'reviews');} ls.set('seenRv',rn); }
+  else{ if(rn>rs&&ls.get('notif',true)){const r=S.reviews[S.reviews.length-1]||{};notify('New review (live on site): '+(r.Name||'a customer'),String(r.Text||'').slice(0,80),'reviews');} ls.set('seenRv',rn); }
 }
 /* open the right screen from a notification, a banner or a tappable message */
 let pendingGo='';
@@ -583,7 +655,7 @@ async function refresh(silent,poll){
   if(S.busy) return; S.busy=true; if(!poll) render();
   try{
     const j = await api('adminData');
-    Object.assign(S,{bookings:j.bookings,slots:j.slots,settings:j.settings,services:j.services||[],reviews:j.reviews||[],gallery:j.gallery||[],loaded:true,stale:false,fromCache:0,lastOk:Date.now()});
+    Object.assign(S,{bookings:j.bookings,slots:j.slots,settings:j.settings,services:j.services||[],reviews:j.reviews||[],gallery:j.gallery||[],faq:j.faq||[],ba:j.ba||[],visits:j.visits||[],loaded:true,stale:false,fromCache:0,lastOk:Date.now()});
     if(typeof j.isDefault==='boolean'){S.isDefault=j.isDefault;ls.set('isDef',j.isDefault);}
     checkNew(); bkWrite();
   }catch(e){
@@ -692,7 +764,7 @@ function bookingWhen(b){return b.Date?fmtDay(b.Date)+' · '+b.Time:'No slot (enq
 function waMsg(b){
   const biz=S.settings.businessName||'us', when=b.Date?fmtDay(b.Date)+', '+b.Time:'';
   if(b.Status==='Confirmed') return 'Hello '+b.Name+', your booking '+b.ID+' for '+b.Service+(when?' on '+when:'')+' is confirmed. We will reach you at the scheduled time. - '+biz;
-  if(b.Status==='Done') return 'Hello '+b.Name+', thank you for choosing '+biz+'. Call us anytime for any electrical work.';
+  if(b.Status==='Done'){const d=S.settings||{};return 'Hello '+b.Name+', thank you for choosing '+biz+'. Call us anytime for any electrical work.'+(d.discountOn==='on'&&d.discountCode?' Use code '+d.discountCode+(d.discountText?' ('+d.discountText+')':'')+' on your next job.':'');}
   if(b.Status==='Cancelled') return 'Hello '+b.Name+', your booking '+b.ID+' has been cancelled. Please contact us to rebook. - '+biz;
   return 'Hello '+b.Name+', we received your request for '+b.Service+(when?' ('+when+')':'')+'. We will confirm shortly. - '+biz;
 }
@@ -705,7 +777,7 @@ function bookingCard(b){
   '<div class="muted">'+esc(ph)+' · '+esc(b.ID)+'</div>'+
   '<div class="row"><a class="btn" href="tel:'+ph+'">📞 Call</a>'+
   '<button class="btn wa" data-a="wa" data-id="'+esc(b.ID)+'">WhatsApp</button>'+
-  '<button class="btn" data-a="estFor" data-id="'+esc(b.ID)+'">Estimate</button></div>'+
+  '<button class="btn" data-a="estFor" data-id="'+esc(b.ID)+'">Estimate</button>'+(st==='Confirmed'&&b.Date?'<button class="btn" data-a="remind" data-id="'+esc(b.ID)+'">⏰ Remind</button>':'')+'</div>'+
   '<div class="row">'+
   (st==='New'?'<button class="btn pri" data-a="status" data-s="Confirmed" data-id="'+esc(b.ID)+'">Confirm</button>':'')+
   (st==='Confirmed'?'<button class="btn pri" data-a="status" data-s="Done" data-id="'+esc(b.ID)+'">Mark done</button>':'')+
@@ -721,6 +793,21 @@ function staleBar(){
   return '';
 }
 function overdueList(){const td=today();return S.bookings.filter(b=>b.Status==='Confirmed'&&b.Date&&b.Date<td);}
+function siteCard(){
+  const off=(S.settings||{}).closed==='on';
+  return '<div class="card" style="border-left:4px solid '+(off?'var(--bad)':'var(--ok)')+'"><div class="top"><b>Website: '+(off?'OFFLINE (visitors see the closed screen)':'ONLINE')+'</b></div>'+
+   '<div class="row" style="margin-top:8px"><button class="btn'+(off?' pri':' bad')+'" data-a="siteToggle">'+(off?'Bring website back online':'Take website offline')+'</button>'+(off?'<button class="btn" data-a="closedMsg">Edit message</button>':'')+'</div></div>';
+}
+function visitCard(){
+  const V=S.visits||[]; if(!V.length) return '';
+  const td=today(), d7=ymd(new Date(Date.now()-6*864e5)), sum=f=>V.filter(f).reduce((a,v)=>a+Number(v.n||0),0);
+  return '<div class="card"><b>Website visitors</b><div class="muted" style="margin-top:4px">Today <b>'+sum(v=>v.d===td)+'</b> · Last 7 days <b>'+sum(v=>v.d>=d7)+'</b> · Last 30 days <b>'+sum(()=>true)+'</b></div><div class="muted" style="font-size:.8rem">Each phone is counted once a day.</div></div>';
+}
+function remMsg(b){
+  const biz=S.settings.businessName||'us', td=today(), tom=ymd(new Date(Date.now()+864e5));
+  const day=b.Date===td?'today':b.Date===tom?'tomorrow':fmtDay(b.Date);
+  return 'Hello '+b.Name+', this is a reminder from '+biz+': your '+b.Service+' visit is '+day+' at '+b.Time+'. Please keep the place ready. Reply here if you need to change the time.';
+}
 function homeView(){
   const td=today(), B=S.bookings;
   const news=B.filter(b=>b.Status==='New');
@@ -731,7 +818,7 @@ function homeView(){
   const od=overdueList(), set=S.settings||{}, pendRv=(S.reviews||[]).filter(r=>r.Status==='Pending');
   let h='';
   if(S.isDefault) h+=nudge('Default password in use. Tap to change it.','data-g="account"',true);
-  h+=updBar()+staleBar();
+  h+=updBar()+staleBar()+siteCard();
   h+='<div class="grid2">'+
      statBtn(news.length,'New enquiries','goBook','data-f="New"',true)+
      statBtn(todays.length,'Jobs today','goBook','data-f="Today"')+
@@ -741,7 +828,7 @@ function homeView(){
      statBtn(pendRv.length||(S.reviews||[]).length,pendRv.length?'Reviews to approve':'Customer reviews','go','data-g="reviews"',!!pendRv.length)+'</div>';
   // things that need you
   let todo='';
-  if(pendRv.length) todo+=nudge(pendRv.length+' customer review'+(pendRv.length>1?'s':'')+' waiting for approval. Tap to review.','data-g="reviews"',true);
+  if(pendRv.length) todo+=nudge(pendRv.length+' new customer review'+(pendRv.length>1?'s':'')+'. Tap to approve (otherwise removed from site after 1 hour).','data-g="reviews"',true);
   if(od.length) todo+=nudge(od.length+' past job'+(od.length>1?'s are':' is')+' still "Confirmed". Tap to mark done.','data-f="Overdue"');
   if(!openSlots) todo+=nudge('No open slots in the next 7 days. Tap to add slots.','data-g="slots"');
   if(!String(set.notifyEmail||'').trim()) todo+=nudge('Booking email alert is not set. Tap to set it.','data-g="alerts"');
@@ -753,9 +840,12 @@ function homeView(){
     h+='<h2>Waiting for your reply ('+news.length+')</h2>'+news.slice(0,3).map(bookingCard).join('')+
        (news.length>3?'<button class="seeall" data-a="goBook" data-f="New">See all '+news.length+' ›</button>':'');
   }
+  const tomD=ymd(new Date(Date.now()+864e5)), tomJobs=B.filter(b=>b.Date===tomD&&b.Status==='Confirmed');
+  if(tomJobs.length) h+='<h2>Tomorrow ('+tomJobs.length+'): remind customers</h2>'+tomJobs.map(b=>'<div class="card"><div class="top"><b>'+esc(b.Name)+'</b><span class="muted">'+esc(b.Time)+'</span></div><div class="muted">'+esc(b.Service)+'</div><div class="row"><button class="btn wa" data-a="remind" data-id="'+esc(b.ID)+'">⏰ Send reminder</button><a class="btn" href="tel:'+p10(b.Phone)+'">📞 Call</a></div></div>').join('');
   const todayRest=todays.filter(b=>b.Status!=='New');
   h+='<h2>Today</h2>'+(todayRest.length?todayRest.map(bookingCard).join(''):'<div class="card empty">'+(todays.length?'Only new enquiries today (above)':'No jobs today')+'</div>');
   h+='<h2>Coming up</h2>'+(upcoming.length?upcoming.map(bookingCard).join(''):'<div class="card empty">Nothing confirmed ahead</div>');
+  h+=visitCard();
   h+='<div class="row"><button class="btn pri" data-a="tab" data-t="slots">+ Add slots</button><button class="btn" data-a="tab" data-t="estimate">New estimate</button><button class="btn" data-a="go" data-g="gallery">+ Photos</button><button class="btn" data-a="go" data-g="reviews">Ask for review</button></div>';
   return h;
 }
@@ -806,34 +896,37 @@ function estimateView(){
   return h;
 }
 const MENU=[
-  ['Website',[['site','🏪','Business & contact','Name, phone number, logo, address'],['look','🎨','Look & style','Colours, Hindi, offer banner, badge'],['services','🛠','Services','What you offer and prices'],['gallery','🖼','Work photos','Upload from your phone'],['reviews','⭐','Reviews','What customers say']]],
+  ['Website',[['site','🏪','Business & contact','Name, phone number, logo, address'],['look','🎨','Look & style','Colours, Hindi, offer banner, badge'],['services','🛠','Services','What you offer and prices'],['gallery','🖼','Work photos','Upload from your phone'],['reviews','⭐','Reviews','Approve, hide or delete'],['ba','↔','Before & after','Work transformation photos'],['faq','❓','FAQ & safety tips','Shown on your site'],['extras','🎁','Offers & extras','Festival popup, repeat discount, emergency bar']]],
   ['Alerts & login',[['alerts','🔔','Alerts','Booking email and notifications'],['account','🔒','Login & password','Change username or password']]],
   ['App',[['app','⚙','App settings','Theme, updates, server link']]]
 ];
 function moreView(){
   const site=String(S.settings.siteUrl||'').trim();
-  return updBar()+
+  return updBar()+siteCard()+
    (/^https?:\/\//.test(site)?'<button class="btn full" data-a="openSite">🌐 Open my website</button>':'')+
    '<div class="menu">'+MENU.map(g=>'<div class="gt">'+g[0]+'</div>'+g[1].map(x=>'<button data-a="sub" data-s="'+x[0]+'"><span><b>'+x[1]+' '+x[2]+'</b><small>'+x[3]+'</small></span><span>›</span></button>').join('')).join('')+'</div>'+
    '<button class="btn bad full" style="margin-top:8px" data-a="logout">Sign out</button><p class="muted" style="text-align:center;margin-top:14px">'+(BUILD?'Build '+BUILD:'Dev build')+'</p>';
 }
-const SITE_FIELDS=[['businessName','Business name'],['tagline','Tagline (one line under the name)'],['phone','Phone number (shown on site, used by the Call button)'],['whatsapp','WhatsApp number (leave empty to use the phone number)'],['email','Contact email shown on site (optional)'],['address','Address / service area'],['hours','Working hours'],['experience','Years of experience'],['jobsDone','Jobs completed'],['siteUrl','Your website link, e.g. https://yourname.in']];
+const SITE_FIELDS=[['businessName','Business name'],['tagline','Tagline (one line under the name)'],['phone','Phone number (shown on site, used by the Call button)'],['whatsapp','WhatsApp number (leave empty to use the phone number)'],['email','Contact email shown on site (optional)'],['address','Address / service area'],['hours','Working hours'],['experience','Years of experience'],['jobsDone','Jobs completed'],['serviceArea','Service area, e.g. Kothrud, Baner, Wakad'],['mapUrl','Google Maps link of your shop (Maps > Share > Copy link)'],['siteUrl','Your website link, e.g. https://yourname.in']];
 function reviewCard(){
   const smp=(S.reviews||[]).some(r=>/^Sample review/i.test(String(r.Text||'')))?'<div class="warnbox">Sample reviews are still on your site. Remove the two "Sample review" rows below, then Save.</div>':'';
   const site=String(S.settings.siteUrl||'').trim().replace(/\/+$/,'');
   if(!/^https?:\/\//.test(site)) return smp+'<div class="card"><b>Ask customers for a review</b><p class="muted">First type your website link in More → Business &amp; contact (the last box) and save. Your review link will then appear here.</p></div>';
-  return smp+'<div class="card"><b>Ask customers for a review</b><p class="muted">Send this link to a customer. They write a review. It comes to this app first, and shows on your website only after you tap Show on site.</p><p style="word-break:break-all;font-weight:600;margin:8px 0">'+esc(site+'/?review=1')+'</p><div class="row"><button class="btn wa" data-a="revWa">WhatsApp</button><button class="btn" data-a="revCopy">Copy link</button></div></div>';
+  return smp+'<div class="card"><b>Ask customers for a review</b><p class="muted">Send this link to a customer. They write a review and it shows on your website at once. It also comes here. If you do not tap Approve within 1 hour, it is taken off the site (you can still approve it later).</p><p style="word-break:break-all;font-weight:600;margin:8px 0">'+esc(site+'/?review=1')+'</p><div class="row"><button class="btn wa" data-a="revWa">WhatsApp</button><button class="btn" data-a="revCopy">Copy link</button></div></div>';
 }
-function revStatus(r){return r.Status==='Pending'?'Pending':r.Status==='Hidden'?'Hidden':'Showing';}
+function revLive(r){return r.Status==='Pending'&&r.Added&&Date.now()-Number(r.Added)<36e5;}
+function revStatus(r){return r.Status==='Pending'?(revLive(r)?'Live':'Pending'):r.Status==='Hidden'?'Hidden':'Showing';}
+function revLeft(r){const m=Math.max(1,Math.ceil((36e5-(Date.now()-Number(r.Added)))/6e4));return m+' min left on site';}
+function r_pend(r){return r.Status==='Pending';}
 function reviewsView(){
-  const L=(S.reviews||[]).map((r,i)=>({r,i})).sort((a,b)=>(revStatus(a.r)==='Pending'?0:1)-(revStatus(b.r)==='Pending'?0:1)||b.i-a.i);
-  const pend=L.filter(x=>revStatus(x.r)==='Pending').length;
-  return reviewCard()+(pend?'<div class="warnbox" style="background:#fef3c7;color:#92400e">'+pend+' review'+(pend>1?'s are':' is')+' waiting for your approval.</div>':'')+
+  const L=(S.reviews||[]).map((r,i)=>({r,i})).sort((a,b)=>(r_pend(a.r)?0:1)-(r_pend(b.r)?0:1)||b.i-a.i);
+  const pend=L.filter(x=>r_pend(x.r)).length;
+  return reviewCard()+(pend?'<div class="warnbox" style="background:#fef3c7;color:#92400e">'+pend+' review'+(pend>1?'s need':' needs')+' your approval. Until you approve, a review stays on the site for only 1 hour.</div>':'')+
    '<div class="row" style="margin:0 0 10px"><button class="btn" data-a="revAdd">+ Add a review myself</button></div>'+
    (L.length?L.map(x=>{const r=x.r,st=revStatus(r),n=x.i;
-     return '<div class="card"><div class="top"><b>'+esc(r.Name)+'</b><span class="pill st-'+(st==='Pending'?'New':st==='Showing'?'Confirmed':'Cancelled')+'">'+(st==='Showing'?'On your site':st)+'</span></div>'+
+     return '<div class="card"><div class="top"><b>'+esc(r.Name)+'</b><span class="pill st-'+(st==='Showing'||st==='Live'?'Confirmed':st==='Pending'?'New':'Cancelled')+'">'+(st==='Showing'?'On your site':st==='Live'?'Live · '+revLeft(r):st==='Pending'?'Off site, not approved':st)+'</span></div>'+
       '<div style="color:var(--acc)">'+'★'.repeat(Math.min(5,Number(r.Rating)||5))+'</div><div class="muted" style="margin-top:4px">'+esc(r.Text)+'</div><div class="row">'+
-      (st!=='Showing'?'<button class="btn pri" data-a="revSet" data-op="status" data-s="Showing" data-n="'+n+'">'+(st==='Pending'?'Approve & show':'Show on site')+'</button>':'<button class="btn" data-a="revSet" data-op="status" data-s="Hidden" data-n="'+n+'">Hide</button>')+
+      (st!=='Showing'?'<button class="btn pri" data-a="revSet" data-op="status" data-s="Showing" data-n="'+n+'">'+(st==='Live'?'Approve & keep':st==='Pending'?'Approve & show':'Show on site')+'</button>':'<button class="btn" data-a="revSet" data-op="status" data-s="Hidden" data-n="'+n+'">Hide</button>')+
       '<button class="btn bad" data-a="revSet" data-op="delete" data-n="'+n+'">Delete</button></div></div>';}).join(''):'<div class="card empty">No reviews yet.</div>');
 }
 function svcNote(){return '<div class="card"><p class="muted">Type the price in the third box (for example <b>From Rs 150</b>). Set the last box to <b>Hidden</b> to take a service off your website without deleting it. Tap Save when done.</p></div>';}
@@ -867,6 +960,18 @@ function subView(){
     return upBar+'<div class="card"><b>Add photos of your work</b><p class="muted">Tap Choose photos and select as many as you like at once. They are made small automatically and kept in your Google Drive. They appear on your site as soon as they are added.</p><div class="row"><button class="btn pri" data-a="photoGal">🖼 Choose photos</button><button class="btn" data-a="photoCam">📷 Take photo</button></div></div>'+
      (n?'<div class="pg">'+ui.rows.map((r,i)=>'<div class="ph"><img loading="lazy" src="'+esc(r[0])+'" alt=""><div class="b"><input placeholder="Caption (optional)" maxlength="80" data-i="row.'+i+'.1" value="'+esc(r[1])+'"><div style="display:flex;gap:6px"><button class="btn" style="flex:1;padding:6px" data-a="rotPhoto" data-n="'+i+'">⟳ Rotate</button><button class="btn bad" style="flex:1;padding:6px" data-a="rowDel" data-n="'+i+'">Remove</button></div></div></div>').join('')+'</div><button class="btn pri full" data-a="rowSave">Save captions and removals</button><p class="muted" style="margin-top:10px">Removing a photo only takes it off the site. The file stays in your Drive.</p>':'<div class="card empty">No photos yet.</div>');
   }
+  if(s==='ba'){
+    const n=ui.rows.length;
+    return upBar+'<div class="card"><b>Before &amp; after photos</b><p class="muted">Add a pair: first the BEFORE photo, then the AFTER photo. Visitors drag a slider on your site to compare.</p><div class="row"><button class="btn pri" data-a="baAdd">+ Add before &amp; after</button></div></div>'+
+     (n?'<div class="pg">'+ui.rows.map((r,i)=>'<div class="ph"><div style="display:flex"><img loading="lazy" src="'+esc(r[0])+'" alt="" style="width:50%"><img loading="lazy" src="'+esc(r[1])+'" alt="" style="width:50%"></div><div class="b"><input placeholder="Caption (optional)" maxlength="80" data-i="row.'+i+'.2" value="'+esc(r[2])+'"><button class="btn bad" style="width:100%;padding:6px" data-a="rowDel" data-n="'+i+'">Remove</button></div></div>').join('')+'</div><button class="btn pri full" data-a="rowSave">Save captions and removals</button>':'<div class="card empty">No before &amp; after photos yet.</div>');
+  }
+  if(s==='extras'){
+    const E=ui.ext, tg=k=>'<div class="row"><button class="btn'+(E[k]==='on'?' pri':'')+'" data-a="extToggle" data-k="'+k+'">'+(E[k]==='on'?'On':'Off')+'</button></div>';
+    return '<div class="card"><b>24x7 emergency bar</b><p class="muted">A red bar at the top of your site. Tapping it calls your phone number.</p>'+tg('emergency')+'<label>Text on the bar</label><input data-i="ext.emergencyText" value="'+esc(E.emergencyText)+'" placeholder="24x7 emergency electrician. Tap to call now"></div>'+
+     '<div class="card"><b>Festival / offer popup</b><p class="muted">A small popup when someone opens your site (once per visit). Turn it Off after the festival.</p>'+tg('popup')+'<label>Heading</label><input data-i="ext.popupTitle" value="'+esc(E.popupTitle)+'" placeholder="Happy Diwali!"><label>Message</label><input data-i="ext.popupText" value="'+esc(E.popupText)+'" placeholder="Free safety check with every booking this week"></div>'+
+     '<div class="card"><b>Repeat customer discount</b><p class="muted">After someone books on your site they see this code for their next job. It is also added to your Done WhatsApp message. You give the discount yourself when they quote the code.</p>'+tg('discountOn')+'<label>Code</label><input data-i="ext.discountCode" value="'+esc(E.discountCode)+'" placeholder="REPEAT10" autocapitalize="characters"><label>What they get</label><input data-i="ext.discountText" value="'+esc(E.discountText)+'" placeholder="10% off labour on your next visit"></div>'+
+     '<button class="btn pri full" data-a="saveExt">Save</button><p class="muted" style="margin-top:8px">Changes show on your website the next time it loads.</p>';
+  }
   if(s==='reviews') return reviewsView();
   if(LISTS[s]){
     const L=LISTS[s];
@@ -890,7 +995,7 @@ function render(onlySpin){
   if(LOCKED){root.innerHTML=lockView();return;}
   if(!CR){root.innerHTML=loginView();return;}
   const sub=ui.sub, nNew=S.bookings.filter(b=>b.Status==='New').length;
-  const title=sub?((LISTS[sub]&&LISTS[sub].title)||{site:'Business & contact',look:'Look & style',alerts:'Alerts',account:'Login & password',app:'App settings'}[sub]):TITLES[ui.tab];
+  const title=sub?((LISTS[sub]&&LISTS[sub].title)||{site:'Business & contact',look:'Look & style',alerts:'Alerts',account:'Login & password',app:'App settings',extras:'Offers & extras'}[sub]):TITLES[ui.tab];
   const focus=document.activeElement&&document.activeElement.id;
   let body = sub?subView():({home:homeView,bookings:bookingsView,slots:slotsView,estimate:estimateView,more:moreView}[ui.tab])();
   if(!S.loaded&&!sub) body='<div class="empty">Loading...</div>';
@@ -904,8 +1009,9 @@ function updEstTot(){const el=$('estTot');if(el)el.textContent='Total '+inr(estC
 
 /* ---------- actions ---------- */
 function goSub(s){dirty=false;ui.sub=s;
-  if(LISTS[s]){ui.rows=(S[s]||[]).map(r=>LISTS[s].cols.map(c=>String(r[c[0]]==null?'':r[c[0]])));if(!ui.rows.length&&s!=='gallery')ui.rows=[LISTS[s].cols.map(()=>'')];
+  if(LISTS[s]){ui.rows=(S[s]||[]).map(r=>LISTS[s].cols.map(c=>String(r[c[0]]==null?'':r[c[0]])));if(!ui.rows.length&&s!=='gallery'&&s!=='ba')ui.rows=[LISTS[s].cols.map(()=>'')];
     if(s==='services')ui.rows.forEach(r=>{if(!r[4])r[4]='Showing';});}
+  if(s==='extras'){const st=S.settings;ui.ext={emergency:st.emergency==='on'?'on':'',emergencyText:String(st.emergencyText||''),popup:st.popup==='on'?'on':'',popupTitle:String(st.popupTitle||''),popupText:String(st.popupText||''),discountOn:st.discountOn==='on'?'on':'',discountCode:String(st.discountCode||''),discountText:String(st.discountText||'')};}
   if(s==='look'){const st=S.settings;ui.look={style:STYLES.some(x=>x[0]===st.style)?st.style:'default',hindi:st.hindi==='on',badge:st.badge===undefined?DEF_BADGE:String(st.badge),notice:String(st.notice||''),chips:String(st.chips||''),accent:String(st.accent||'')};}
   render();scrollTo(0,0);}
 /* Android back button: close the open screen -> go to Home -> press twice to exit */
@@ -976,6 +1082,7 @@ const A={
     o.phone=ph;
     if(o.whatsapp){const w=p10(o.whatsapp);if(!/^[6-9]\d{9}$/.test(w)){toast('WhatsApp must be a 10-digit mobile number, or leave it empty',true);return;}o.whatsapp=w;}
     if(o.email&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(o.email)){toast('Contact email does not look right',true);return;}
+    if(o.mapUrl&&!/^https:\/\//i.test(o.mapUrl)){toast('Maps link must start with https://',true);return;}
     if(o.siteUrl&&!/^https?:\/\//i.test(o.siteUrl))o.siteUrl='https://'+o.siteUrl;
     t.disabled=true;try{await api('saveSettings',{settings:o});Object.assign(S.settings,o);dirty=false;toast('Saved');render();}catch(e){toast(e.message,true);t.disabled=false;}},
   logoUp(){$('fileLogo').click();},
@@ -1000,8 +1107,39 @@ const A={
     if(op==='delete'&&!confirm('Delete this review for good?')) return;
     t.disabled=true;
     try{await api('setReview',{op,status:t.dataset.s,row:r._row,name:r.Name,text:r.Text});
-      toast(op==='delete'?'Deleted':t.dataset.s==='Showing'?'Now showing on your site':'Hidden from your site'); await refresh(true);}
+      toast(op==='delete'?'Deleted':t.dataset.s==='Showing'?'Approved. It stays on your site':'Hidden from your site'); await refresh(true);}
     catch(e){toast(e.message,true);await refresh(true);}
+  },
+  async siteToggle(){
+    const off=(S.settings||{}).closed==='on';
+    if(!off&&!confirm('Take your website offline? Visitors will see a "back soon" screen until you bring it back.')) return;
+    try{await api('saveSettings',{settings:{closed:off?'':'on'}});S.settings.closed=off?'':'on';toast(off?'Website is online':'Website is offline');render();}
+    catch(e){toast(e.message,true);}
+  },
+  async closedMsg(){
+    const v=prompt('Message visitors see while the website is offline',S.settings.closedMsg||'We are away for a short while. Please call us for urgent work.');
+    if(v===null) return;
+    try{await api('saveSettings',{settings:{closedMsg:v.trim()}});S.settings.closedMsg=v.trim();toast('Saved');}catch(e){toast(e.message,true);}
+  },
+  remind(t){const b=S.bookings.find(x=>x.ID===t.dataset.id);if(b)ext(waLink(b.Phone,remMsg(b)));},
+  extToggle(t){dirty=true;const k=t.dataset.k;ui.ext[k]=ui.ext[k]==='on'?'':'on';render();},
+  async saveExt(t){const E=ui.ext;
+    if(E.popup==='on'&&!E.popupTitle.trim()&&!E.popupText.trim()){toast('Type a heading or message for the popup',true);return;}
+    if(E.discountOn==='on'&&!E.discountCode.trim()){toast('Type a discount code',true);return;}
+    const o={emergency:E.emergency,emergencyText:E.emergencyText.trim(),popup:E.popup,popupTitle:E.popupTitle.trim(),popupText:E.popupText.trim(),discountOn:E.discountOn,discountCode:E.discountCode.trim().toUpperCase().replace(/\s+/g,''),discountText:E.discountText.trim()};
+    t.disabled=true;try{await api('saveSettings',{settings:o});Object.assign(S.settings,o);dirty=false;toast('Saved');render();}catch(e){toast(e.message,true);t.disabled=false;}},
+  async baAdd(){
+    if(ui.up) return;
+    toast('Choose the BEFORE photo'); const b=await pickOne(); if(!b) return;
+    toast('Now choose the AFTER photo'); const a=await pickOne(); if(!a) return;
+    ui.up='Uploading before & after...'; render();
+    try{
+      const j1=await api('uploadImage',{data:await shrink(b,1280,.8),kind:'gallery'});
+      const j2=await api('uploadImage',{data:await shrink(a,1280,.8),kind:'gallery'});
+      const rows=ui.rows.concat([[j1.url,j2.url,'']]).filter(r=>r[0].trim()||r[1].trim());
+      await api('saveRows',{sheet:'BeforeAfter',rows}); ui.rows=rows; S.ba=rows.map(r=>({Before:r[0],After:r[1],Caption:r[2]})); toast('Added to your site');
+    }catch(e){toast(e.message,true);}
+    ui.up=''; render();
   },
   async revAdd(){
     const name=prompt('Customer name'); if(!name) return;
@@ -1069,6 +1207,7 @@ document.addEventListener('input',e=>{
   if(p[0]==='est'){ if(p[1]==='item')ui.est.items[Number(p[2])][p[3]]=v; else ui.est[p[1]]=v; updEstTot(); }
   else if(p[0]==='row'){ ui.rows[Number(p[1])][Number(p[2])]=v; }
   else if(p[0]==='look'){ ui.look[p[1]]=v; }
+  else if(p[0]==='ext'){ ui.ext[p[1]]=v; }
 });
 
 /* ---------- start ---------- */
@@ -1086,7 +1225,7 @@ if(window.__APP){
   /* Running inside the Android app: replace this page with the admin app */
   var css=document.getElementById('adm-css').textContent, js=document.getElementById('adm-js').textContent;
   document.documentElement.className='';
-  document.documentElement.innerHTML='<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Electrician Admin</title><meta name="theme-color" content="#f5a800"><style>'+css+'</style></head><body>'+'<div id="root"></div> <div class="toast" id="toast"></div> <input type="file" id="fileGal" accept="image/*" multiple hidden> <input type="file" id="fileCam" accept="image/*" capture="environment" hidden> <input type="file" id="fileLogo" accept="image/*" hidden>'+'</body>';
+  document.documentElement.innerHTML='<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Electrician Admin</title><meta name="theme-color" content="#f5a800"><style>'+css+'</style></head><body>'+'<div id="root"></div> <div class="toast" id="toast"></div> <input type="file" id="fileGal" accept="image/*" multiple hidden> <input type="file" id="fileCam" accept="image/*" capture="environment" hidden> <input type="file" id="fileLogo" accept="image/*" hidden> <input type="file" id="fileOne" accept="image/*" hidden>'+'</body>';
   var s=document.createElement('script'); s.textContent=js; document.body.appendChild(s);
   return;
 }
@@ -1114,7 +1253,7 @@ const ICONS={wiring:'\u{1F50C}',light:'\u{1F4A1}',board:'\u{1F9F0}',power:'\u{1F
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let DATA = DEFAULTS, WA = DEFAULTS.settings.whatsapp;
+let DATA = DEFAULTS, WA = DEFAULTS.settings.whatsapp, POP = {shown:0};
 
 /* ---------- Theme ---------- */
 function setTheme(t,remember){
@@ -1172,6 +1311,16 @@ function render(){
     rs.setProperty('--accent',ac); rs.setProperty('--accent-ink',lum>0.6?'#1a1400':'#ffffff');
   }else{rs.removeProperty('--accent');rs.removeProperty('--accent-ink');}
   document.documentElement.dataset.hi=s.hindi==='on'?'on':'off';
+  const cl=s.closed==='on'; $('closed').classList.toggle('show',cl); document.body.style.overflow=cl?'hidden':'';
+  if(cl){ $('closedMsg').textContent=String(s.closedMsg||'').trim()||'We are not taking bookings right now. Please visit again soon.';
+    const cp=String(s.phone||'').replace(/\D/g,'').slice(-10); const cc=$('closedCall'); cc.style.display=cp.length===10?'':'none'; cc.href='tel:+91'+cp; }
+  const eg=$('emg'); if(s.emergency==='on'&&ph.length===10&&!cl){eg.style.display='block';eg.href='tel:+91'+ph;eg.textContent='\u26A1 '+(String(s.emergencyText||'').trim()||'24x7 emergency electrician. Tap to call now');}else eg.style.display='none';
+  const ar=String(s.serviceArea||'').trim(); $('infoAreaLi').style.display=ar?'':'none'; $('infoArea').textContent=ar;
+  const mu=String(s.mapUrl||'').trim(), okm=/^https:\/\//.test(mu); $('mapLi').style.display=okm?'':'none'; if(okm) $('mapBtn').href=mu;
+  if(!cl&&s.popup==='on'&&(String(s.popupTitle||'').trim()||String(s.popupText||'').trim())&&!POP.shown){
+    const key='pop:'+s.popupTitle+'|'+s.popupText; let seen=''; try{seen=sessionStorage.getItem(key)||'';}catch(e){}
+    if(!seen){POP.shown=1;setTimeout(()=>{$('popT').textContent=String(s.popupTitle||'');$('popP').textContent=String(s.popupText||'');$('pop').classList.add('show');POP.key=key;},1500);}
+  }
   const nt=String(s.notice||'').trim();
   $('notice').textContent=nt; $('notice').style.display=nt?'block':'none';
   $('chips').innerHTML=String(s.chips||'').split(',').map(x=>x.trim()).filter(Boolean).slice(0,6).map(x=>'<span>'+esc(x)+'</span>').join('');
@@ -1182,9 +1331,15 @@ function render(){
 
   const g=(DATA.gallery||[]).filter(x=>/^(https:\/\/|images\/)/.test(x.ImageURL));
   $('gallery').innerHTML=g.map(x=>'<figure><img loading="lazy" onerror="this.parentNode.remove()" src="'+esc(x.ImageURL)+'" alt="'+esc(x.Caption)+'"><figcaption>'+esc(x.Caption)+'</figcaption></figure>').join('');
-  $('slideTrack').innerHTML=g.map((x,i)=>'<figure><img '+(i?'loading="lazy" ':'')+'onerror="this.parentNode.remove()" src="'+esc(x.ImageURL)+'" alt="'+esc(x.Caption)+'">'+(x.Caption?'<figcaption>'+esc(x.Caption)+'</figcaption>':'')+'</figure>').join('');
+  $('slideTrack').innerHTML=g.map((x,i)=>'<figure><img onerror="this.parentNode.remove()" src="'+esc(x.ImageURL)+'" alt="'+esc(x.Caption)+'">'+(x.Caption?'<figcaption>'+esc(x.Caption)+'</figcaption>':'')+'</figure>').join('');
   $('slides').style.display=g.length?'':'none'; startSlides();
   if(!g.length) $('gallery').innerHTML='<p class="sub" style="grid-column:1/-1">Photos of our recent work will be added here soon.</p>';
+  const ba=(DATA.ba||[]).filter(x=>/^https:\/\//.test(x.Before)&&/^https:\/\//.test(x.After));
+  $('baWrap').style.display=ba.length?'':'none';
+  $('baGrid').innerHTML=ba.map(x=>'<figure class="ba"><div class="bac"><img src="'+esc(x.After)+'" alt="After" loading="lazy"><img class="bf" src="'+esc(x.Before)+'" alt="Before" loading="lazy" style="clip-path:inset(0 50% 0 0)"><span class="bl">Before</span><span class="al">After</span><i class="bh" style="left:50%"></i></div><input type="range" min="0" max="100" value="50" aria-label="Slide to compare before and after">'+(x.Caption?'<figcaption>'+esc(x.Caption)+'</figcaption>':'')+'</figure>').join('');
+  const fq=(DATA.faq||[]).filter(x=>x.Question&&x.Answer);
+  $('faq').style.display=fq.length?'':'none'; $('navFaq').style.display=fq.length?'':'none';
+  $('faqList').innerHTML=fq.map(x=>'<details class="fq"><summary>'+esc(x.Question)+'</summary><p>'+esc(x.Answer)+'</p></details>').join('');
   $('work').style.display=''; $('navWork').parentNode.style.display='';
 
   const r=DATA.reviews||[];
@@ -1215,26 +1370,46 @@ async function load(){
   document.body.classList.remove('loading');
 }
 
-/* ---------- Top slideshow: photos slide sideways by themselves ---------- */
-let slideT=null;
+/* ---------- Top slideshow: one photo at a time, fades into the next, loops forever (no rewind) ---------- */
+let slideT=null, slideI=0, slideHold=0;
+function showSlide(n){
+  const tr=$('slideTrack'), fs=tr.querySelectorAll('figure'); if(!fs.length) return;
+  slideI=((n%fs.length)+fs.length)%fs.length;
+  fs.forEach((el,k)=>el.classList.toggle('on',k===slideI));
+  let d=tr.querySelector('.sdots'); if(!d){d=document.createElement('div');d.className='sdots';tr.appendChild(d);}
+  d.style.display=fs.length>1?'':'none';
+  d.innerHTML=[].map.call(fs,(_,k)=>'<i'+(k===slideI?' class="on"':'')+'></i>').join('');
+}
 function startSlides(){
   clearInterval(slideT); slideT=null;
-  const tr=$('slideTrack'), f=tr.querySelectorAll('figure'); if(f.length<2||matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  let i=0, hold=0;
-  ['touchstart','pointerdown','wheel'].forEach(ev=>tr.addEventListener(ev,()=>{hold=Date.now()+7000;},{passive:true}));
-  slideT=setInterval(()=>{
-    if(Date.now()<hold||document.hidden) return;
-    const fs=tr.querySelectorAll('figure'); if(fs.length<2) return;
-    // continue from wherever the visitor has scrolled to
-    let cur=0,best=1e9; fs.forEach((el,n)=>{const d=Math.abs(el.offsetLeft+el.offsetWidth/2-(tr.scrollLeft+tr.clientWidth/2)); if(d<best){best=d;cur=n;}});
-    i=(cur+1)%fs.length; const el=fs[i];
-    tr.scrollTo({left:el.offsetLeft-(tr.clientWidth-el.offsetWidth)/2,behavior:'smooth'});
-  },3500);
+  const tr=$('slideTrack'); showSlide(0);
+  if(!tr._bound){ tr._bound=1; let x0=null;
+    tr.addEventListener('touchstart',e=>{x0=e.touches[0].clientX;slideHold=Date.now()+7000;},{passive:true});
+    tr.addEventListener('touchend',e=>{if(x0===null)return;const dx=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(dx)>40){showSlide(slideI+(dx<0?1:-1));slideHold=Date.now()+7000;}},{passive:true});
+  }
+  if(tr.querySelectorAll('figure').length<2||matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  slideT=setInterval(()=>{ if(Date.now()<slideHold||document.hidden) return; showSlide(slideI+1); },3800);
 }
 $('slideTrack').addEventListener('click',e=>{const m=e.target.closest('img');if(!m)return;const o=document.createElement('div');o.className='lb';o.innerHTML='<img alt="">';o.firstChild.src=m.src;o.onclick=()=>o.remove();document.body.appendChild(o);});
 
 /* ---------- Gallery: tap a photo to enlarge ---------- */
 $('gallery').addEventListener('click',e=>{const i=e.target.closest('img');if(!i)return;const o=document.createElement('div');o.className='lb';o.innerHTML='<img alt="">';o.firstChild.src=i.src;o.onclick=()=>o.remove();document.body.appendChild(o);});
+
+/* ---------- Before / after slider, festival popup, visit counter ---------- */
+$('baGrid').addEventListener('input',e=>{const r=e.target; if(r.type!=='range')return; const c=r.parentNode.querySelector('.bac'), v=Number(r.value);
+  c.querySelector('.bf').style.clipPath='inset(0 '+(100-v)+'% 0 0)'; c.querySelector('.bh').style.left=v+'%';});
+function closePop(){$('pop').classList.remove('show');try{if(POP.key)sessionStorage.setItem(POP.key,'1');}catch(e){}}
+$('popX').onclick=closePop; $('popGo').onclick=closePop; $('pop').addEventListener('click',e=>{if(e.target.id==='pop')closePop();});
+function visit(){ if(!API_URL) return; try{const d=new Date().toISOString().slice(0,10); if(localStorage.getItem('v:day')===d) return; localStorage.setItem('v:day',d);}catch(e){return;}
+  fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'visit'}),keepalive:true}).catch(()=>{}); }
+
+/* ---------- Highlight the current section in the top links ---------- */
+(function(){
+  const links=[].slice.call(document.querySelectorAll('#menu a.l')); if(!links.length||!window.IntersectionObserver) return;
+  const map={}; links.forEach(a=>{const id=(a.getAttribute('href')||'').slice(1); const el=document.getElementById(id); if(el) map[id]=a;});
+  const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){links.forEach(a=>a.classList.remove('on'));const a=map[e.target.id];if(a)a.classList.add('on');}});},{rootMargin:'-35% 0px -55% 0px'});
+  Object.keys(map).forEach(id=>io.observe(document.getElementById(id)));
+})();
 
 /* ---------- Customer review ---------- */
 let RV=5;
@@ -1254,8 +1429,9 @@ let RV=5;
       catch(e){res={ok:false,error:'Could not reach the server. Please try again.'};}}
     b.disabled=false; b.textContent='Submit review';
     if(!res.ok){m.textContent=res.error||'Something went wrong.';m.className='msg err';return;}
+    DATA.reviews=[{Name:name,Text:text,Rating:RV}].concat(DATA.reviews||[]); render();
     $('rvForm').style.display='none'; $('rvOpen').style.display='none';
-    $('rvOpen').parentNode.innerHTML='<p style="font-weight:700">Thank you! Your review will appear on our website after we approve it.</p>';
+    $('rvOpen').parentNode.innerHTML='<p style="font-weight:700">Thank you! Your review is now on our website.</p>';
   });
   if(/[?&]review=1/.test(location.search)){setTimeout(()=>{$('rvOpen').click();$('reviews').scrollIntoView();},500);}
 })();
@@ -1328,12 +1504,13 @@ $('bookForm').addEventListener('submit',async ev=>{
   const text='Hi, I am '+name+'. Booking '+res.id+'\nService: '+body.service+'\nSlot: '+when+'\nAddress: '+body.address+'\nPhone: '+phone+(body.notes?'\nNotes: '+body.notes:'');
   $('bookForm').style.display='none';
   const box=$('okBox'); box.style.display='block';
-  box.innerHTML='<div style="font-size:2.6rem">&#9989;</div><h3>Request received</h3><p>Booking ID <b>'+esc(res.id)+'</b>. We will confirm shortly. Send the details on WhatsApp to get a faster reply.</p>'+
+  const ds=DATA.settings||{}, dc=(ds.discountOn==='on'&&String(ds.discountCode||'').trim())?'<div style="border:2px dashed var(--accent);border-radius:var(--rb);padding:12px;margin:14px 0"><div style="font-size:.85rem;color:var(--muted)">Keep this code for your next job</div><div style="font-size:1.5rem;font-weight:800;letter-spacing:2px;color:var(--accent)">'+esc(String(ds.discountCode).trim())+'</div>'+(ds.discountText?'<div>'+esc(ds.discountText)+'</div>':'')+'</div>':'';
+  box.innerHTML='<div style="font-size:2.6rem">&#9989;</div><h3>Request received</h3><p>Booking ID <b>'+esc(res.id)+'</b>. We will confirm shortly. Send the details on WhatsApp to get a faster reply.</p>'+dc+
     '<a class="btn btn-wa" target="_blank" rel="noopener" href="https://wa.me/'+WA+'?text='+encodeURIComponent(text)+'"><svg class="ic-wa" aria-hidden="true"><use href="#i-wa"/></svg>Send on WhatsApp</a>'+
     '<p style="margin-top:16px"><a href="#book" onclick="location.reload()" style="text-decoration:underline">Make another booking</a></p>';
 });
 
-load();
+load(); visit();
 
 })();
 </script>
