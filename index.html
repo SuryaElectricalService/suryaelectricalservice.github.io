@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <script>
 /* One file, two jobs: normal browsers get the website; the Android app turns this page into the admin app. */
-(function(){var n=false;try{n=!!(window.Capacitor&&typeof Capacitor.isNativePlatform==='function'&&Capacitor.isNativePlatform())||(location.protocol==='https:'&&location.hostname==='localhost'&&/Android/.test(navigator.userAgent));}catch(e){}
+(function(){var n=false;try{n=!!(window.Capacitor&&typeof Capacitor.isNativePlatform==='function'&&Capacitor.isNativePlatform())||(location.protocol==='https:'&&location.hostname==='localhost'&&/Android/.test(navigator.userAgent))||/[?&]admin(=|&|$)/.test(location.search);}catch(e){}
 window.__APP=n;if(n)document.documentElement.className='isapp';})();
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -450,6 +450,16 @@ button.stat:active,.nudge:active{transform:scale(.98)}
 .nudge span:last-child{font-size:1.3rem;color:var(--muted)}
 .stale{background:var(--card);border:1px dashed var(--line);border-radius:12px;padding:9px 12px;margin-bottom:12px;color:var(--muted);font-size:.85rem}
 .seeall{background:none;border:0;color:var(--blue);font-weight:700;padding:6px 2px;cursor:pointer}
+.pd{background:#dcfce7;color:#166534}.pp{background:#fff1c2;color:#8a5a00}.pu{background:#fee2e2;color:#991b1b}
+[data-theme=dark] .pd{background:#14391f;color:#86efac}[data-theme=dark] .pp{background:#4a3b0a;color:#ffd666}[data-theme=dark] .pu{background:#4a1a1a;color:#fca5a5}
+.bar{height:8px;border-radius:4px;background:var(--acc);margin-top:4px}
+.ovl{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;padding:16px}
+.ovlbg{position:absolute;inset:0;background:rgba(0,0,0,.55)}
+.mod{position:relative;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;width:100%;max-width:380px;box-shadow:0 10px 40px rgba(0,0,0,.4)}
+.seg{display:flex;gap:8px;margin:10px 0}.seg .btn{flex:1}
+.irow{display:flex;gap:8px}.irow .btn{padding:0 12px}
+@media(min-width:900px){header{padding-left:calc(50% - 366px);padding-right:calc(50% - 366px)}main{max-width:760px;margin:0 auto}nav.tabs{padding-left:calc(50% - 380px);padding-right:calc(50% - 380px)}.toast{bottom:90px}}
+.mrow{display:flex;justify-content:space-between;gap:10px;font-size:.9rem;margin-top:8px}
 </script>
 <script type="text/plain" id="adm-js">
 /* Filled in automatically by the GitHub build. Left as-is when testing in a browser. */
@@ -460,7 +470,7 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ls = {get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 let API = ls.get('api', '') || window.SITE_API || '', CR = ls.get('cr', null);   // the /exec link is typed into the app, never stored in code
-let S = {bookings:[],slots:[],settings:{},services:[],reviews:[],gallery:[],faq:[],ba:[],visits:[],isDefault:false,loaded:false,update:null,busy:false};
+let S = {bookings:[],slots:[],settings:{},services:[],reviews:[],gallery:[],faq:[],ba:[],visits:[],estimates:[],customers:[],isDefault:false,loaded:false,update:null,busy:false};
 if(BUILD){const u=ls.get('updInfo',null);if(u&&u.n>BUILD)S.update=u;}   // remembered, so the banner shows even without internet
 let ui = {tab:'home',sub:'',filter:'New',q:'',rows:[],est:{name:'',phone:'',gst:0,notes:'',items:[{d:'',q:1,r:''}]}};
 /* ---------- instant open: the last data is kept on the phone, and a copy is saved in a folder ---------- */
@@ -468,8 +478,8 @@ const FS=()=>window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.Filesystem;
 const BK_FILE='ElectricianAdmin/backup.json';
 const BK_DIRS=[['DOCUMENTS','Documents folder'],['EXTERNAL','App folder on phone storage'],['DATA','App private storage']];
 let bkLast='', bkInfo=ls.get('bkInfo',null);
-function snapshot(){return {at:Date.now(),bookings:S.bookings,slots:S.slots,settings:S.settings,services:S.services,reviews:S.reviews,gallery:S.gallery,faq:S.faq,ba:S.ba,visits:S.visits};}
-function applySnap(c){Object.assign(S,{bookings:c.bookings||[],slots:c.slots||[],settings:c.settings||{},services:c.services||[],reviews:c.reviews||[],gallery:c.gallery||[],faq:c.faq||[],ba:c.ba||[],visits:c.visits||[],loaded:true,fromCache:c.at||1});}
+function snapshot(){return {at:Date.now(),bookings:S.bookings,slots:S.slots,settings:S.settings,services:S.services,reviews:S.reviews,gallery:S.gallery,faq:S.faq,ba:S.ba,visits:S.visits,estimates:S.estimates,customers:S.customers};}
+function applySnap(c){Object.assign(S,{bookings:c.bookings||[],slots:c.slots||[],settings:c.settings||{},services:c.services||[],reviews:c.reviews||[],gallery:c.gallery||[],faq:c.faq||[],ba:c.ba||[],visits:c.visits||[],estimates:c.estimates||[],customers:c.customers||[],loaded:true,fromCache:c.at||1});}
 function cacheLoad(){const c=ls.get('cache',null);if(c&&Array.isArray(c.bookings)){applySnap(c);return true;}return false;}
 function ago(t){if(!t)return '';const m=Math.round((Date.now()-t)/60000);return m<1?'just now':m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':new Date(t).toLocaleDateString('en-IN',{day:'numeric',month:'short'});}
 async function bkWrite(force){
@@ -655,7 +665,7 @@ async function refresh(silent,poll){
   if(S.busy) return; S.busy=true; if(!poll) render();
   try{
     const j = await api('adminData');
-    Object.assign(S,{bookings:j.bookings,slots:j.slots,settings:j.settings,services:j.services||[],reviews:j.reviews||[],gallery:j.gallery||[],faq:j.faq||[],ba:j.ba||[],visits:j.visits||[],loaded:true,stale:false,fromCache:0,lastOk:Date.now()});
+    Object.assign(S,{bookings:j.bookings,slots:j.slots,settings:j.settings,services:j.services||[],reviews:j.reviews||[],gallery:j.gallery||[],faq:j.faq||[],ba:j.ba||[],visits:j.visits||[],estimates:j.estimates||[],customers:j.customers||[],loaded:true,stale:false,fromCache:0,lastOk:Date.now()});
     if(typeof j.isDefault==='boolean'){S.isDefault=j.isDefault;ls.set('isDef',j.isDefault);}
     checkNew(); bkWrite();
   }catch(e){
@@ -666,7 +676,7 @@ async function refresh(silent,poll){
   }
   S.busy=false;
   // a background refresh must not wipe a form the person is typing in
-  if(poll&&(ui.tab==='slots'||['site','account','look','alerts','gallery'].includes(ui.sub)||/INPUT|TEXTAREA|SELECT/.test((document.activeElement||{}).tagName||''))) return;
+  if(poll&&(ui.tab==='slots'||['site','account','look','alerts','gallery','pay','cust'].includes(ui.sub)||/INPUT|TEXTAREA|SELECT/.test((document.activeElement||{}).tagName||''))) return;
   render();
 }
 async function checkUpdate(manual){
@@ -768,16 +778,290 @@ function waMsg(b){
   if(b.Status==='Cancelled') return 'Hello '+b.Name+', your booking '+b.ID+' has been cancelled. Please contact us to rebook. - '+biz;
   return 'Hello '+b.Name+', we received your request for '+b.Service+(when?' ('+when+')':'')+'. We will confirm shortly. - '+biz;
 }
+/* ---------- money, customers, estimates, reports ---------- */
+function bAmt(b){return Number(b.Amount)||0;}
+function bPaid(b){return Number(b.Paid)||0;}
+function bDue(b){const a=bAmt(b);return a>0?Math.max(0,Math.round((a-bPaid(b))*100)/100):0;}
+function dueList(){return S.bookings.filter(b=>b.Status!=='Cancelled'&&bDue(b)>0);}
+function bdate(b){return b.Date||String(b.Created||'').slice(0,10);}
+function payInfo(b){const a=bAmt(b),p=bPaid(b);return a<=0?null:(p>=a?['Paid','pd']:p>0?['Part paid','pp']:['Unpaid','pu']);}
+function moneyLine(b){
+  const a=bAmt(b); if(a<=0) return ''; const i=payInfo(b);
+  return '<div class="top" style="margin-top:4px"><span class="muted">💰 '+inr(a)+' · received '+inr(bPaid(b))+(bDue(b)?' · <b>due '+inr(bDue(b))+'</b>':'')+'</span><span class="pill '+i[1]+'">'+i[0]+'</span></div>';
+}
+function moneyRow(b,noCust){
+  const st=b.Status||'New', id=esc(b.ID);
+  return '<div class="row"><button class="btn" data-a="pay" data-id="'+id+'">💰 '+(bAmt(b)>0?'Payment':'Set amount')+'</button>'+
+   (bAmt(b)>0?'<button class="btn" data-a="billBk" data-id="'+id+'">📄 Bill PDF</button>':'')+
+   (bDue(b)>0&&st!=='Cancelled'?'<button class="btn wa" data-a="payRem" data-id="'+id+'">Ask for payment</button>':'')+
+   (noCust?'':'<button class="btn" data-a="custOpen" data-p="'+esc(p10(b.Phone))+'">👤 Customer</button>')+'</div>';
+}
+function payMsg(name,svc,when,due){
+  const biz=S.settings.businessName||'us';
+  return 'Hello '+name+', a gentle reminder from '+biz+': '+inr(due)+' is pending for your '+(svc||'electrical')+' job'+(when?' on '+when:'')+'. Please clear it at your earliest convenience. Thank you.';
+}
+function payView(){
+  const P=ui.pay, b=S.bookings.find(x=>x.ID===P.id); if(!b) return '<div class="card empty">Booking not found</div>';
+  const ph=p10(b.Phone), ests=(S.estimates||[]).filter(e=>p10(e.Phone)===ph).slice(0,4);
+  const am=Number(P.amount)||0, pd=Number(P.paid)||0;
+  let h='<div class="card"><b>'+esc(b.Name)+'</b><div class="muted">'+esc(b.Service)+' · '+esc(bookingWhen(b))+'</div>'+
+   '<label>Job amount (₹)</label><input type="number" inputmode="decimal" data-i="pay.amount" value="'+esc(P.amount)+'">'+
+   '<label>Received so far (₹)</label><input type="number" inputmode="decimal" data-i="pay.paid" value="'+esc(P.paid)+'">'+
+   '<div class="row"><button class="btn" data-a="payFull">Mark fully paid</button></div><div class="tot" id="payDue">'+(am>0?'Due '+inr(Math.max(0,am-pd)):'')+'</div></div>';
+  if(ests.length) h+='<div class="card"><b>Saved estimates for this customer</b><p class="muted">Tap one to use its total as the job amount.</p><div class="row">'+
+    ests.map(e=>'<button class="btn'+(P.est===e.ID?' pri':'')+'" data-a="payEst" data-id="'+esc(e.ID)+'">'+inr(Number(e.Total)||0)+' · '+esc(fmtDay(String(e.Created||'').slice(0,10)))+'</button>').join('')+'</div></div>';
+  return h+'<button class="btn pri full" data-a="paySave">Save</button>';
+}
+function updPayDue(){const el=$('payDue');if(el){const a=Number(ui.pay.amount)||0,p=Number(ui.pay.paid)||0;el.textContent=a>0?'Due '+inr(Math.max(0,a-p)):'';}}
+
+/* estimates saved on the server */
+function estItems(e){try{const a=JSON.parse(e.Items||'[]');return Array.isArray(a)?a:[];}catch(x){return [];}}
+function estCard(e){
+  const acc=e.Status==='Accepted', bk=e.BookingID?S.bookings.find(b=>b.ID===e.BookingID):null, n=estItems(e).length, id=esc(e.ID);
+  return '<div class="card"><div class="top"><b>'+esc(e.Name||p10(e.Phone)||'Estimate')+'</b><span class="pill '+(acc?'st-Confirmed':'st-New')+'">'+(acc?'Accepted':'Open')+'</span></div>'+
+   '<div class="muted">'+inr(Number(e.Total)||0)+' · '+n+' item'+(n===1?'':'s')+' · '+esc(fmtDay(String(e.Created||'').slice(0,10)))+(bk?' · for '+esc(bk.Service):'')+'</div>'+
+   '<div class="row"><button class="btn" data-a="estOpen" data-id="'+id+'">Open</button><button class="btn pri" data-a="estUse" data-id="'+id+'">Use for job</button>'+
+   '<button class="btn" data-a="estOp" data-op="status" data-s="'+(acc?'Open':'Accepted')+'" data-id="'+id+'">'+(acc?'Reopen':'Accepted')+'</button>'+
+   '<button class="btn bad" data-a="estOp" data-op="delete" data-id="'+id+'">Delete</button></div></div>';
+}
+function estSaved(){
+  const L=(S.estimates||[]).slice(0,15); if(!L.length) return '';
+  return '<h2>Saved estimates</h2>'+L.map(estCard).join('')+((S.estimates||[]).length>15?'<div class="muted" style="text-align:center">Showing the latest 15.</div>':'');
+}
+
+/* customers: built from bookings + saved estimates + the Customers notes tab */
+function custList(){
+  const m={}, get=p=>m[p]||(m[p]={phone:p,name:'',addr:'',jobs:0,done:0,billed:0,paid:0,due:0,last:'',notes:'',bk:[],es:[]});
+  S.bookings.forEach(b=>{const p=p10(b.Phone); if(p.length!==10) return; const c=get(p); c.bk.push(b);
+    if(!c.name) c.name=b.Name; if(!c.addr&&b.Address) c.addr=b.Address;
+    if(b.Status!=='Cancelled'){c.jobs++; if(b.Status==='Done')c.done++; c.billed+=bAmt(b); c.paid+=bPaid(b); c.due+=bDue(b);}
+    const d=bdate(b); if(d>c.last) c.last=d;});
+  (S.estimates||[]).forEach(e=>{const p=p10(e.Phone); if(p.length!==10) return; const c=get(p); c.es.push(e); if(!c.name) c.name=String(e.Name||'');});
+  (S.customers||[]).forEach(r=>{const p=p10(r.Phone); if(p.length!==10) return; const c=get(p); c.notes=String(r.Notes||''); if(!c.name) c.name=String(r.Name||'');});
+  return Object.keys(m).map(k=>m[k]).sort((a,b)=>b.last.localeCompare(a.last)||a.name.localeCompare(b.name));
+}
+function custsView(){
+  const q=(ui.cq||'').toLowerCase().trim(), all=custList(), L=all.filter(c=>!q||(c.name+' '+c.phone).toLowerCase().includes(q));
+  const tot=all.reduce((a,c)=>a+c.due,0);
+  return '<input id="srch" placeholder="Search name or phone" value="'+esc(ui.cq||'')+'" data-i="cq" style="margin-bottom:10px">'+
+   '<div class="muted" style="margin:0 2px 10px">'+all.length+' customer'+(all.length===1?'':'s')+(tot>0?' · '+inr(tot)+' pending in total':'')+'</div>'+
+   (L.length?L.slice(0,80).map(c=>'<button class="card" style="width:100%;text-align:left;cursor:pointer;display:block" data-a="custOpen" data-p="'+c.phone+'"><div class="top"><b>'+esc(c.name||c.phone)+'</b>'+(c.due>0?'<span class="pill pu">Due '+inr(c.due)+'</span>':'')+'</div><div class="muted">'+c.phone+' · '+c.jobs+' job'+(c.jobs===1?'':'s')+(c.billed>0?' · billed '+inr(c.billed):'')+(c.last?' · last '+esc(fmtDay(c.last)):'')+'</div></button>').join('')+(L.length>80?'<div class="muted" style="text-align:center">Showing 80 of '+L.length+'. Type in the search box to find others.</div>':''):'<div class="card empty">No customers found</div>');
+}
+function custJob(b){
+  const st=b.Status||'New';
+  return '<div class="card"><div class="top"><b>'+esc(b.Service)+'</b><span class="pill st-'+esc(st)+'">'+esc(st)+'</span></div><div class="muted">'+esc(bookingWhen(b))+' · '+esc(b.ID)+'</div>'+moneyLine(b)+moneyRow(b,true)+'</div>';
+}
+function custView(){
+  const C=ui.cust, c=custList().find(x=>x.phone===C.phone); if(!c) return '<div class="card empty">Customer not found</div>';
+  let h='<div class="card"><b style="font-size:1.1rem">'+esc(c.name||c.phone)+'</b><div class="muted">'+c.phone+(c.addr?' · 📍 '+esc(c.addr):'')+'</div><div class="row"><a class="btn" href="tel:'+c.phone+'">📞 Call</a><button class="btn wa" data-a="custWa" data-p="'+c.phone+'">WhatsApp</button><button class="btn" data-a="custEst" data-p="'+c.phone+'">New estimate</button>'+(c.due>0?'<button class="btn wa" data-a="custRem" data-p="'+c.phone+'">Ask for payment</button>':'')+'</div></div>';
+  h+='<div class="grid2"><div class="stat"><b>'+c.jobs+'</b><span>Jobs</span></div><div class="stat"><b>'+inr(c.billed)+'</b><span>Billed</span></div><div class="stat"><b>'+inr(c.paid)+'</b><span>Received</span></div><div class="stat'+(c.due>0?' hot':'')+'"><b>'+inr(c.due)+'</b><span>Due</span></div></div>';
+  h+='<div class="card"><label style="margin-top:0">Your private notes about this customer</label><textarea data-i="cust.notes" placeholder="e.g. 3rd floor, MCB trips often, prefers evenings">'+esc(C.notes)+'</textarea><button class="btn pri full" style="margin-top:10px" data-a="custSave">Save notes</button></div>';
+  h+='<h2>Jobs</h2>'+(c.bk.length?c.bk.map(custJob).join(''):'<div class="card empty">No bookings</div>');
+  if(c.es.length) h+='<h2>Estimates</h2>'+c.es.slice(0,10).map(estCard).join('');
+  return h;
+}
+
+/* reports */
+function rpRange(k){
+  const n=new Date(), y=n.getFullYear(), m=n.getMonth(), f=d=>ymd(d);
+  if(k==='this') return [f(new Date(y,m,1)),f(new Date(y,m+1,0))];
+  if(k==='last') return [f(new Date(y,m-1,1)),f(new Date(y,m,0))];
+  if(k==='3m') return [f(new Date(y,m-2,1)),f(new Date(y,m+1,0))];
+  if(k==='year') return [f(new Date(y,0,1)),f(new Date(y,11,31))];
+  return ['0000-00-00','9999-99-99'];
+}
+function rpStats(k){
+  const r=rpRange(k), all=S.bookings.filter(b=>{const d=bdate(b);return d>=r[0]&&d<=r[1];});
+  const jobs=all.filter(b=>b.Status!=='Cancelled'), sv={}, wd=[0,0,0,0,0,0,0];
+  let billed=0, paid=0;
+  jobs.forEach(b=>{billed+=bAmt(b);paid+=bPaid(b);
+    const s=String(b.Service||'Other').trim()||'Other', o=sv[s]||(sv[s]={n:s,c:0,m:0}); o.c++; o.m+=bAmt(b);
+    if(b.Date){const d=new Date(b.Date+'T00:00:00').getDay(); if(!isNaN(d)) wd[(d+6)%7]++;}});
+  return {jobs:jobs.length,done:jobs.filter(b=>b.Status==='Done').length,cancelled:all.length-jobs.length,billed,paid,
+    svc:Object.keys(sv).map(x=>sv[x]).sort((a,b)=>b.m-a.m||b.c-a.c),wd};
+}
+function homeReport(){
+  if(!S.loaded||!S.bookings.length) return '';
+  const r=rpStats('this'), dl=dueList(), top=r.svc[0];
+  return '<h2>This month</h2><div class="card"><div class="mrow" style="margin-top:0"><span>Jobs booked</span><b>'+r.jobs+' ('+r.done+' done)</b></div>'+
+   '<div class="mrow"><span>Billed</span><b>'+inr(r.billed)+'</b></div><div class="mrow"><span>Received</span><b>'+inr(r.paid)+'</b></div>'+
+   '<div class="mrow"><span>Pending from customers (all time)</span><b>'+inr(dl.reduce((a,b)=>a+bDue(b),0))+'</b></div>'+
+   (top?'<div class="mrow"><span>Top service</span><b>'+esc(top.n)+'</b></div>':'')+
+   '<button class="seeall" data-a="go" data-g="report">Full report ›</button></div>';
+}
+function reportView(){
+  const k=ui.rp||'this', R=rpStats(k), dl=dueList();
+  const P=[['this','This month'],['last','Last month'],['3m','3 months'],['year','This year'],['all','All time']];
+  const bars=(rows,max,fmt)=>rows.map(x=>'<div style="margin-top:9px"><div class="top"><span>'+esc(x[0])+'</span><span class="muted">'+fmt(x)+'</span></div><div class="bar" style="width:'+Math.max(2,Math.round(100*x[1]/(max||1)))+'%"></div></div>').join('');
+  let h='<div class="chips">'+P.map(p=>'<button class="chip'+(k===p[0]?' on':'')+'" data-a="rpPick" data-k="'+p[0]+'">'+p[1]+'</button>').join('')+'</div>';
+  h+='<div class="grid2"><div class="stat"><b>'+R.jobs+'</b><span>Jobs booked</span></div><div class="stat"><b>'+R.done+'</b><span>Completed</span></div><div class="stat"><b>'+inr(R.billed)+'</b><span>Billed</span></div><div class="stat"><b>'+inr(R.paid)+'</b><span>Received</span></div></div>';
+  h+='<div class="stale">Jobs are counted by their visit date (or the enquiry date if no slot). Money is the amount you entered on each job. Cancelled jobs ('+R.cancelled+') are left out.</div>';
+  h+='<div class="card"><b>Pending from customers</b><div class="tot" style="text-align:left;margin-top:4px">'+inr(dl.reduce((a,b)=>a+bDue(b),0))+'</div><div class="muted">'+dl.length+' job'+(dl.length===1?'':'s')+', all time</div>'+(dl.length?'<div class="row"><button class="btn" data-a="goBook" data-f="Unpaid">See who owes</button></div>':'')+'</div>';
+  const top=R.svc.slice(0,6), mx=Math.max.apply(null,top.map(x=>x.m||x.c).concat([1])), byM=top.some(x=>x.m>0);
+  h+='<div class="card"><b>Services that bring most work</b>'+(top.length?bars(top.map(x=>[x.n,byM?x.m:x.c,x]),mx,x=>x[2].c+' job'+(x[2].c===1?'':'s')+(x[2].m>0?' · '+inr(x[2].m):'')):'<p class="muted">No jobs in this period.</p>')+'</div>';
+  const DN=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'], wm=Math.max.apply(null,R.wd.concat([1]));
+  h+='<div class="card"><b>Busiest days</b>'+(R.wd.some(x=>x)?bars(DN.map((n,i)=>[n,R.wd[i]]),wm,x=>R.wd[DN.indexOf(x[0])]+' job'+(R.wd[DN.indexOf(x[0])]===1?'':'s')):'<p class="muted">No booked slots in this period.</p>')+'</div>';
+  const n=new Date(), months=[]; for(let i=5;i>=0;i--){const d=new Date(n.getFullYear(),n.getMonth()-i,1),a=ymd(d).slice(0,7);
+    const js=S.bookings.filter(b=>b.Status!=='Cancelled'&&bdate(b).slice(0,7)===a);
+    months.push([d.toLocaleDateString('en-IN',{month:'short',year:'2-digit'}),js.reduce((s,b)=>s+bAmt(b),0),js.length]);}
+  const mm=Math.max.apply(null,months.map(x=>x[1]).concat([1]));
+  h+='<div class="card"><b>Last 6 months</b>'+bars(months,mm,x=>x[2]+' job'+(x[2]===1?'':'s')+' · '+inr(x[1]))+'</div>';
+  return h;
+}
+
+/* ---------- PDF bill: built here in the app, no outside library ---------- */
+function pdfBuild(d,logo){
+  const W=595,H=842,M=40;
+  const T=s=>String(s==null?'':s).replace(/\u20B9/g,'Rs ').replace(/[\u2013\u2014]/g,'-').replace(/[\u2018\u2019]/g,"'").replace(/[\u201C\u201D]/g,'"').replace(/[^\x20-\x7E\xA0-\xFF]/g,'?');
+  const WD=[278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,278,278,584,584,584,556,1015,667,667,722,722,667,611,778,722,278,500,667,556,833,722,778,667,778,722,667,611,722,667,944,667,667,611,278,278,278,469,556,333,556,556,500,556,556,278,556,556,222,222,500,222,833,556,556,556,556,333,500,278,556,500,722,500,500,500,334,260,334,584];
+  const tw=(s,sz,b)=>{let w=0;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);w+=(c>=32&&c<=126?WD[c-32]:556);}return w*sz/1000*(b?1.07:1);};
+  const pe=s=>s.replace(/[\\()]/g,m=>'\\'+m);
+  const pm=n=>T(inr(Number(n)||0));
+  const pages=[]; let cur=null, y=0;
+  const newPage=()=>{cur=[];pages.push(cur);y=H-M;};
+  const txt=(s,x,yy,sz,b,col,right)=>{s=T(s);const xx=right?x-tw(s,sz,b):x;cur.push((col||'0 g')+' BT /'+(b?'F2':'F1')+' '+sz+' Tf '+xx.toFixed(1)+' '+yy.toFixed(1)+' Td ('+pe(s)+') Tj ET');};
+  const rect=(x,yy,w,h,g)=>cur.push(g+' g '+x+' '+yy+' '+w+' '+h+' re f 0 g');
+  const line=(x1,y1,x2,y2)=>cur.push('0.8 G 0.7 w '+x1+' '+y1+' m '+x2+' '+y2+' l S');
+  const wrap=(s,w,sz)=>{const out=[];String(s==null?'':s).split('\n').forEach(par=>{par=T(par);let ln='';par.split(' ').forEach(wd=>{
+      while(tw(wd,sz)>w&&wd.length>1){let k=wd.length-1;while(k>1&&tw(wd.slice(0,k),sz)>w)k--;if(ln){out.push(ln);ln='';}out.push(wd.slice(0,k));wd=wd.slice(k);}
+      const t=ln?ln+' '+wd:wd; if(tw(t,sz)>w&&ln){out.push(ln);ln=wd;}else ln=t;});out.push(ln);});return out;};
+  newPage();
+  let lx=M;
+  if(logo){const lh=56,lw=lh*logo.w/logo.h;cur.push('q '+lw.toFixed(1)+' 0 0 '+lh+' '+M+' '+(y-lh)+' cm /Im1 Do Q');lx=M+lw+12;}
+  txt(d.biz||'Bill',lx,y-16,16,1);
+  const hl=wrap(d.addr||'',300,9).filter(Boolean).slice(0,2); if(d.bphone)hl.push('Phone: '+d.bphone);
+  hl.forEach((l,i)=>txt(l,lx,y-30-i*11,9,0,'0.35 g'));
+  txt(d.title,W-M,y-18,20,1,'0 g',true); txt('No: '+d.no,W-M,y-34,10,0,'0.35 g',true); txt('Date: '+d.date,W-M,y-47,10,0,'0.35 g',true);
+  y-=78; line(M,y,W-M,y); y-=20;
+  txt('BILLED TO',M,y,8,1,'0.45 g'); y-=13; txt(d.name||'-',M,y,11,1); y-=13;
+  if(d.phone){txt(d.phone,M,y,10,0,'0.35 g');y-=13;} y-=10;
+  const head=()=>{rect(M,y-5,W-2*M,18,0.93);txt('#',M+4,y,9,1);txt('Description',M+24,y,9,1);txt('Qty',385,y,9,1,'0 g',true);txt('Rate',465,y,9,1,'0 g',true);txt('Amount',W-M-4,y,9,1,'0 g',true);y-=20;};
+  head();
+  let sub=0;
+  d.items.forEach((it,n)=>{
+    const q=Number(it.q)||0,r=Number(it.r)||0,am=itemAmt(it),dk=itemDisc(it); sub+=am;
+    const ls=wrap(it.d||'Item',250,10), nl=ls.length+(dk?1:0);
+    if(y-nl*12<110){newPage();head();}
+    txt(String(n+1),M+4,y,10); ls.forEach((l,i)=>txt(l,M+24,y-i*12,10));
+    if(dk)txt('Discount'+(it.dt==='p'?' '+(Number(it.dv)||0)+'%':'')+': -'+pm(dk),M+24,y-ls.length*12,9,0,'0.35 g');
+    txt(String(q),385,y,10,0,'0 g',true); txt(pm(r),465,y,10,0,'0 g',true); txt(pm(am),W-M-4,y,10,0,'0 g',true);
+    y-=nl*12+4; line(M,y+8,W-M,y+8);
+  });
+  if(y<190){newPage();}
+  y-=8;
+  const tr=(l,v,b)=>{txt(l,440,y,b?11:10,b,'0 g',true);txt(v,W-M-4,y,b?11:10,b,'0 g',true);y-=b?19:15;};
+  const g=Number(d.gst)||0, total=sub*(1+g/100);
+  tr('Subtotal',pm(sub)); if(g)tr('GST '+g+'%',pm(sub*g/100)); tr('Total',pm(total),1);
+  if(d.paid!=null){tr('Received',pm(d.paid));tr('Balance due',pm(Math.max(0,total-d.paid)),1);}
+  if(d.notes){y-=6;txt('Notes',M,y,9,1,'0.45 g');y-=12;wrap(d.notes,W-2*M,9).slice(0,6).forEach(l=>{txt(l,M,y,9);y-=11;});}
+  if(d.title==='ESTIMATE'){y-=6;txt('Valid for 7 days.',M,y,9,0,'0.35 g');}
+  txt('Thank you for your business.',M,30,9,0,'0.45 g');
+  const enc=s=>{const a=new Uint8Array(s.length);for(let i=0;i<s.length;i++)a[i]=s.charCodeAt(i)&255;return a;};
+  const parts=[],offs=[];let len=0;
+  const put=u=>{parts.push(u);len+=u.length;};
+  const obj=(n,body,stream)=>{offs[n]=len;put(enc(n+' 0 obj\n'+body));if(stream){put(stream);put(enc('\nendstream'));}put(enc('\nendobj\n'));};
+  const base=5+(logo?1:0), kids=pages.map((p,i)=>(base+2*i+1)+' 0 R').join(' ');
+  put(enc('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n'));
+  obj(1,'<< /Type /Catalog /Pages 2 0 R >>');
+  obj(2,'<< /Type /Pages /Kids ['+kids+'] /Count '+pages.length+' >>');
+  obj(3,'<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>');
+  obj(4,'<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>');
+  if(logo) obj(5,'<< /Type /XObject /Subtype /Image /Width '+logo.w+' /Height '+logo.h+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+logo.bytes.length+' >>\nstream\n',logo.bytes);
+  pages.forEach((p,i)=>{
+    const c=enc(p.join('\n'));
+    obj(base+2*i,'<< /Length '+c.length+' >>\nstream\n',c);
+    obj(base+2*i+1,'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+W+' '+H+'] /Contents '+(base+2*i)+' 0 R /Resources << /Font << /F1 3 0 R /F2 4 0 R >>'+(logo?' /XObject << /Im1 5 0 R >>':'')+' >> >>');
+  });
+  const n=base+2*pages.length, xr=len;
+  let x='xref\n0 '+n+'\n0000000000 65535 f \n'; for(let i=1;i<n;i++)x+=String(offs[i]).padStart(10,'0')+' 00000 n \n';
+  put(enc(x+'trailer\n<< /Size '+n+' /Root 1 0 R >>\nstartxref\n'+xr+'\n%%EOF'));
+  const out=new Uint8Array(len);let o=0;parts.forEach(u=>{out.set(u,o);o+=u.length;});return out;
+}
+async function pdfLogo(url){
+  url=String(url||'').trim(); if(!/^https?:/i.test(url)) return null;
+  try{
+    const ctl=new AbortController(), tm=setTimeout(()=>ctl.abort(),6000);
+    const blob=await (await fetch(url,{signal:ctl.signal})).blob(); clearTimeout(tm);
+    const bmp=await createImageBitmap(blob), sc=160/Math.max(bmp.width,bmp.height,1), k=Math.min(1,sc);
+    const w=Math.max(1,Math.round(bmp.width*k)), h=Math.max(1,Math.round(bmp.height*k));
+    const cv=document.createElement('canvas'); cv.width=w; cv.height=h;
+    const cx=cv.getContext('2d'); cx.fillStyle='#fff'; cx.fillRect(0,0,w,h); cx.drawImage(bmp,0,0,w,h);
+    const bin=atob(cv.toDataURL('image/jpeg',.85).split(',')[1]), by=new Uint8Array(bin.length);
+    for(let i=0;i<bin.length;i++) by[i]=bin.charCodeAt(i);
+    return {bytes:by,w,h};
+  }catch(e){return null;}
+}
+/* share the PDF (WhatsApp etc.); if sharing is not possible keep a copy in a folder; in a browser it downloads */
+async function pdfOut(bytes,name){
+  let s=''; for(let i=0;i<bytes.length;i+=8192) s+=String.fromCharCode.apply(null,bytes.subarray(i,i+8192));
+  const b64=btoa(s), f=FS(), sh=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.Share;
+  if(f){
+    if(sh){
+      try{
+        await f.writeFile({path:'bills/'+name,data:b64,directory:'CACHE',recursive:true});
+        const u=await f.getUri({path:'bills/'+name,directory:'CACHE'});
+        await sh.share({title:name,files:[u.uri],dialogTitle:'Send bill'});
+        return 'shared';
+      }catch(e){ if(/cancel/i.test(String((e&&e.message)||e))) return 'cancelled'; }
+    }
+    try{await f.requestPermissions();}catch(e){}
+    for(const d of BK_DIRS){
+      try{await f.writeFile({path:'ElectricianAdmin/Bills/'+name,data:b64,directory:d[0],recursive:true});return 'saved:'+d[1]+' / ElectricianAdmin / Bills';}
+      catch(e){}
+    }
+    throw new Error('Could not save the file on this phone');
+  }
+  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([bytes],{type:'application/pdf'})); a.download=name;
+  document.body.appendChild(a); a.click(); a.remove(); return 'download';
+}
+async function makeBill(d,btn){
+  if(btn) btn.disabled=true;
+  try{
+    const st=S.settings||{};
+    d.biz=st.businessName||''; d.addr=st.address||''; d.bphone=p10(st.phone)||'';
+    d.date=new Date().toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'});
+    const bytes=pdfBuild(d,await pdfLogo(st.logoUrl));
+    const r=await pdfOut(bytes,String(d.title||'Bill').toLowerCase()+'-'+String(d.no||'').replace(/[^A-Za-z0-9_-]/g,'')+'.pdf');
+    if(r.indexOf('saved:')===0) toast('Could not open the share list. Saved in: '+r.slice(6));
+    else if(r==='download') toast('PDF downloaded');
+  }catch(e){ toast('Could not make the PDF: '+((e&&e.message)||e),true); }
+  if(btn) btn.disabled=false;
+}
+
+function laptopLink(){const u=String(S.settings.siteUrl||'').trim().replace(/\/+$/,'');return /^https?:\/\//.test(u)?u+'/?admin':'';}
+function laptopView(){
+  const l=laptopLink();
+  return '<div class="card"><b>Use the admin panel on a laptop or computer</b><p class="muted">Open this link in any browser (Chrome, Edge, Firefox) and sign in with the same username and password as this app. It shows the same bookings, estimates and customers, live from your Google Sheet.</p>'+
+   (l?'<p style="word-break:break-all;font-weight:600;margin:8px 0">'+esc(l)+'</p><div class="row"><button class="btn pri" data-a="lapCopy">Copy link</button><button class="btn wa" data-a="lapWa">Send to my WhatsApp</button></div>'
+     :'<p class="warnbox" style="margin-top:10px">First type your website link in More → Business &amp; contact (the last box) and save. The laptop link will then appear here.</p>')+'</div>'+
+   '<div class="card"><b>Good to know</b><p class="muted">Sign out (More → Sign out) when you use a computer that is not yours. Bookmark the link for quick access. The PDF bill downloads as a file on a computer. Fingerprint lock, phone alerts and the folder backup work only in the phone app.</p></div>';
+}
+function modCalc(){
+  const M=ui.modal,i=ui.est.items[M.n]||{},g=(Number(i.q)||0)*(Number(i.r)||0),v=Number(M.v)||0;
+  const k=Math.round(Math.min(Math.max(M.t==='p'?g*v/100:v,0),Math.max(g,0))*100)/100;
+  return {g,k,net:Math.round((g-k)*100)/100,over:v<0||(M.t==='p'&&v>100)||(M.t==='r'&&v>g)};
+}
+function modInfo(c){return (c.k>0?'<div class="muted" style="font-weight:400;font-size:.85rem">Discount '+inr(c.k)+'</div>':'')+'Amount '+inr(c.net)+(c.over?'<div class="warnbox" style="font-size:.8rem;margin:6px 0 0;text-align:left">Discount is too high</div>':'');}
+function updModal(){const el=$('modInfo');if(el)el.innerHTML=modInfo(modCalc());}
+function modView(){
+  const M=ui.modal,i=ui.est.items[M.n]||{},c=modCalc();
+  return '<div class="ovl"><div class="ovlbg" data-a="modX"></div><div class="mod"><b>'+esc(i.d||'Item '+(M.n+1))+'</b><div class="muted">'+(Number(i.q)||0)+' × '+inr(Number(i.r)||0)+' = '+inr(c.g)+'</div>'+
+   '<div class="seg"><button class="btn'+(M.t==='p'?' pri':'')+'" data-a="modT" data-t="p" tabindex="-1">Discount %</button><button class="btn'+(M.t==='r'?' pri':'')+'" data-a="modT" data-t="r" tabindex="-1">Discount ₹</button></div>'+
+   '<input id="modV" type="number" inputmode="decimal" data-i="mod.v" placeholder="'+(M.t==='p'?'Discount in %':'Discount in rupees')+'" value="'+esc(M.v)+'">'+
+   '<div class="tot" id="modInfo">'+modInfo(c)+'</div>'+
+   '<div class="row"><button class="btn" data-a="modX">Cancel</button>'+(i.dt?'<button class="btn bad" data-a="modNo">Remove</button>':'')+'<button class="btn pri" data-a="modOk">OK</button></div>'+
+   '<p class="muted" style="margin-top:8px;font-size:.78rem">Enter = OK · Esc = cancel · press % or r to switch</p></div></div>';
+}
 function bookingCard(b){
   const st=b.Status||'New', ph=p10(b.Phone);
   return '<div class="card"><div class="top"><b>'+esc(b.Name)+'</b><span class="pill st-'+esc(st)+'">'+esc(st)+'</span></div>'+
   '<div class="muted">'+esc(b.Service)+' · '+esc(bookingWhen(b))+'</div>'+
   (b.Address?'<div class="muted">📍 '+esc(b.Address)+'</div>':'')+
-  (b.Notes?'<div class="muted">📝 '+esc(b.Notes)+'</div>':'')+
+  (b.Notes?'<div class="muted">📝 '+esc(b.Notes)+'</div>':'')+moneyLine(b)+
   '<div class="muted">'+esc(ph)+' · '+esc(b.ID)+'</div>'+
   '<div class="row"><a class="btn" href="tel:'+ph+'">📞 Call</a>'+
   '<button class="btn wa" data-a="wa" data-id="'+esc(b.ID)+'">WhatsApp</button>'+
-  '<button class="btn" data-a="estFor" data-id="'+esc(b.ID)+'">Estimate</button>'+(st==='Confirmed'&&b.Date?'<button class="btn" data-a="remind" data-id="'+esc(b.ID)+'">⏰ Remind</button>':'')+'</div>'+
+  '<button class="btn" data-a="estFor" data-id="'+esc(b.ID)+'">Estimate</button>'+(st==='Confirmed'&&b.Date?'<button class="btn" data-a="remind" data-id="'+esc(b.ID)+'">⏰ Remind</button>':'')+'</div>'+moneyRow(b)+
   '<div class="row">'+
   (st==='New'?'<button class="btn pri" data-a="status" data-s="Confirmed" data-id="'+esc(b.ID)+'">Confirm</button>':'')+
   (st==='Confirmed'?'<button class="btn pri" data-a="status" data-s="Done" data-id="'+esc(b.ID)+'">Mark done</button>':'')+
@@ -835,6 +1119,7 @@ function homeView(){
   if(!/^https?:\/\//.test(String(set.siteUrl||''))) todo+=nudge('Add your website link (needed for the review link).','data-g="site"');
   if(!(S.gallery||[]).length) todo+=nudge('No work photos on your site yet. Tap to add.','data-g="gallery"');
   if((S.reviews||[]).some(r=>/^Sample review/i.test(String(r.Text||'')))) todo+=nudge('Sample reviews are still on your site. Tap to delete them.','data-g="reviews"');
+  {const dl=dueList();if(dl.length)todo+=nudge(inr(dl.reduce((a,b)=>a+bDue(b),0))+' pending from '+dl.length+' job'+(dl.length>1?'s':'')+'. Tap to see who owes you.','data-f="Unpaid"');}
   if(todo) h+='<h2>Needs your attention</h2>'+todo;
   if(news.length){
     h+='<h2>Waiting for your reply ('+news.length+')</h2>'+news.slice(0,3).map(bookingCard).join('')+
@@ -845,19 +1130,20 @@ function homeView(){
   const todayRest=todays.filter(b=>b.Status!=='New');
   h+='<h2>Today</h2>'+(todayRest.length?todayRest.map(bookingCard).join(''):'<div class="card empty">'+(todays.length?'Only new enquiries today (above)':'No jobs today')+'</div>');
   h+='<h2>Coming up</h2>'+(upcoming.length?upcoming.map(bookingCard).join(''):'<div class="card empty">Nothing confirmed ahead</div>');
+  h+=homeReport();
   h+=visitCard();
-  h+='<div class="row"><button class="btn pri" data-a="tab" data-t="slots">+ Add slots</button><button class="btn" data-a="tab" data-t="estimate">New estimate</button><button class="btn" data-a="go" data-g="gallery">+ Photos</button><button class="btn" data-a="go" data-g="reviews">Ask for review</button></div>';
+  h+='<div class="row"><button class="btn pri" data-a="tab" data-t="slots">+ Add slots</button><button class="btn" data-a="tab" data-t="estimate">New estimate</button><button class="btn" data-a="go" data-g="gallery">+ Photos</button><button class="btn" data-a="go" data-g="reviews">Ask for review</button><button class="btn" data-a="go" data-g="custs">Customers</button></div>';
   return h;
 }
 function bookingsView(){
   const f=ui.filter, q=ui.q.toLowerCase();
   const cnt=s=>S.bookings.filter(b=>(b.Status||'New')===s).length;
   const td=today();
-  const match=b=>f==='All'||(f==='Today'?(b.Date===td&&(b.Status==='Confirmed'||b.Status==='New')):f==='Overdue'?(b.Status==='Confirmed'&&b.Date&&b.Date<td):(b.Status||'New')===f);
+  const match=b=>f==='All'||(f==='Today'?(b.Date===td&&(b.Status==='Confirmed'||b.Status==='New')):f==='Overdue'?(b.Status==='Confirmed'&&b.Date&&b.Date<td):f==='Unpaid'?(bDue(b)>0&&b.Status!=='Cancelled'):(b.Status||'New')===f);
   let list=S.bookings.filter(b=>match(b)&&(!q||(b.Name+' '+b.Phone+' '+b.Service+' '+b.ID).toLowerCase().includes(q)));
-  const nOver=overdueList().length, nToday=S.bookings.filter(b=>b.Date===td&&(b.Status==='Confirmed'||b.Status==='New')).length;
+  const nOver=overdueList().length, nDue=dueList().length, nToday=S.bookings.filter(b=>b.Date===td&&(b.Status==='Confirmed'||b.Status==='New')).length;
   return '<input id="srch" placeholder="Search name, phone, service" value="'+esc(ui.q)+'" data-i="q" style="margin-bottom:10px">'+
-  staleBar()+'<div class="chips">'+['New','Today','Confirmed'].concat(nOver||f==='Overdue'?['Overdue']:[],['Done','Cancelled','All']).map(s=>'<button class="chip'+(f===s?' on':'')+'" data-a="filter" data-f="'+s+'">'+s+(s==='Today'?' '+nToday:s==='Overdue'?' '+nOver:s!=='All'?' '+cnt(s):'')+'</button>').join('')+'</div>'+
+  staleBar()+'<div class="chips">'+['New','Today','Confirmed'].concat(nOver||f==='Overdue'?['Overdue']:[],nDue||f==='Unpaid'?['Unpaid']:[],['Done','Cancelled','All']).map(s=>'<button class="chip'+(f===s?' on':'')+'" data-a="filter" data-f="'+s+'">'+s+(s==='Today'?' '+nToday:s==='Overdue'?' '+nOver:s==='Unpaid'?' '+nDue:s!=='All'?' '+cnt(s):'')+'</button>').join('')+'</div>'+
   (list.length?list.map(bookingCard).join(''):'<div class="card empty">Nothing here</div>');
 }
 function slotsView(){
@@ -875,14 +1161,18 @@ function slotsView(){
     '<div><button class="btn" data-a="slotCap" data-row="'+s.row+'" data-cap="'+s.capacity+'">Limit</button> <button class="btn" data-a="slotToggle" data-row="'+s.row+'" data-s="'+(s.status==='Open'?'Closed':'Open')+'">'+(s.status==='Open'?'Close':'Open')+'</button></div></div>').join('')+'</div>').join(''):'<div class="card empty">No upcoming slots. Add some above.</div>';
   return h;
 }
+function itemDisc(i){const g=(Number(i.q)||0)*(Number(i.r)||0),v=Number(i.dv)||0;let k=i.dt==='p'?g*v/100:i.dt==='r'?v:0;return Math.round(Math.min(Math.max(k,0),Math.max(g,0))*100)/100;}
+function itemAmt(i){const g=(Number(i.q)||0)*(Number(i.r)||0),k=itemDisc(i);return k?Math.round((g-k)*100)/100:g;}
+function itemLine(i){const g=(Number(i.q)||0)*(Number(i.r)||0),k=itemDisc(i);if(!g)return '';return k?'Discount '+(i.dt==='p'?(Number(i.dv)||0)+'% = ':'')+inr(k)+' · Amount '+inr(itemAmt(i)):'Amount '+inr(g);}
+function estOut(e){return e.items.filter(i=>i.d||Number(i.r)).map(i=>{const o={d:i.d,q:Number(i.q)||0,r:Number(i.r)||0};if(i.dt&&Number(i.dv)>0){o.dt=i.dt;o.dv=Number(i.dv);}return o;});}
 function estCalc(){
-  const e=ui.est; let sub=0; e.items.forEach(i=>sub+=(Number(i.q)||0)*(Number(i.r)||0));
+  const e=ui.est; let sub=0; e.items.forEach(i=>sub+=itemAmt(i));
   const gst=sub*(Number(e.gst)||0)/100; return {sub,gst,total:sub+gst};
 }
 function estText(){
   const e=ui.est, c=estCalc(), biz=S.settings.businessName||'Estimate';
   let t='*Estimate - '+biz+'*\n'+(e.name?'For: '+e.name+'\n':'')+'\n';
-  e.items.filter(i=>i.d||i.r).forEach((i,n)=>{t+=(n+1)+'. '+(i.d||'Item')+' - '+(Number(i.q)||0)+' x '+inr(Number(i.r)||0)+' = '+inr((Number(i.q)||0)*(Number(i.r)||0))+'\n';});
+  e.items.filter(i=>i.d||i.r).forEach((i,n)=>{t+=(n+1)+'. '+(i.d||'Item')+' - '+(Number(i.q)||0)+' x '+inr(Number(i.r)||0)+' = '+inr((Number(i.q)||0)*(Number(i.r)||0))+(itemDisc(i)?', discount '+(i.dt==='p'?(Number(i.dv)||0)+'% ':'')+inr(itemDisc(i))+' = '+inr(itemAmt(i)):'')+'\n';});
   t+='\nSubtotal: '+inr(c.sub)+'\n'; if(Number(e.gst)) t+='GST '+e.gst+'%: '+inr(c.gst)+'\n';
   t+='*Total: '+inr(c.total)+'*\n'; if(e.notes) t+='\n'+e.notes+'\n'; t+='\nValid for 7 days.'+(S.settings.phone?' Call '+S.settings.phone+'.':'');
   return t;
@@ -890,15 +1180,17 @@ function estText(){
 function estimateView(){
   const e=ui.est;
   let h='<div class="card"><label style="margin-top:0">Customer name</label><input data-i="est.name" value="'+esc(e.name)+'"><label>Customer mobile</label><input data-i="est.phone" type="tel" inputmode="numeric" value="'+esc(e.phone)+'"></div>';
-  h+=e.items.map((i,n)=>'<div class="erow"><input placeholder="Item / work" data-i="est.item.'+n+'.d" value="'+esc(i.d)+'"><div style="display:flex;gap:8px"><input type="number" inputmode="decimal" placeholder="Qty" data-i="est.item.'+n+'.q" value="'+esc(i.q)+'"><input type="number" inputmode="decimal" placeholder="Rate" data-i="est.item.'+n+'.r" value="'+esc(i.r)+'"></div>'+(e.items.length>1?'<button class="btn bad" data-a="estDel" data-n="'+n+'">Remove</button>':'')+'</div>').join('');
+  h+=e.items.map((i,n)=>'<div class="erow"><input placeholder="Item / work" data-i="est.item.'+n+'.d" value="'+esc(i.d)+'"><div class="irow"><input type="number" inputmode="decimal" placeholder="Qty" data-i="est.item.'+n+'.q" value="'+esc(i.q)+'"><input type="number" inputmode="decimal" placeholder="Rate" data-i="est.item.'+n+'.r" value="'+esc(i.r)+'"><button class="btn'+(itemDisc(i)?' pri':'')+'" data-a="disc" data-n="'+n+'" tabindex="-1" title="Discount" style="margin-bottom:6px">🏷</button></div><div class="muted" id="ia'+n+'" style="margin:-2px 0 6px">'+esc(itemLine(i))+'</div>'+(e.items.length>1?'<button class="btn bad" data-a="estDel" data-n="'+n+'">Remove</button>':'')+'</div>').join('');
   h+='<button class="btn" data-a="estAdd">+ Add item</button><div class="card" style="margin-top:12px"><label style="margin-top:0">GST % (0 for none)</label><input type="number" inputmode="decimal" data-i="est.gst" value="'+esc(e.gst)+'"><label>Notes</label><input data-i="est.notes" value="'+esc(e.notes)+'" placeholder="e.g. Material included"><div class="tot" id="estTot"></div></div>';
   h+='<div class="row"><button class="btn wa" data-a="estWa">WhatsApp</button><button class="btn" data-a="estSms">SMS</button><button class="btn" data-a="estCopy">Copy</button><button class="btn bad" data-a="estClear">Clear</button></div>';
-  return h;
+  h+='<div class="row"><button class="btn pri" data-a="estSave">💾 '+(e.id?'Update saved estimate':'Save estimate')+'</button><button class="btn" data-a="estPdf">📄 PDF</button></div>';
+  return h+estSaved();
 }
 const MENU=[
   ['Website',[['site','🏪','Business & contact','Name, phone number, logo, address'],['look','🎨','Look & style','Colours, Hindi, offer banner, badge'],['services','🛠','Services','What you offer and prices'],['gallery','🖼','Work photos','Upload from your phone'],['reviews','⭐','Reviews','Approve, hide or delete'],['ba','↔','Before & after','Work transformation photos'],['faq','❓','FAQ & safety tips','Shown on your site'],['extras','🎁','Offers & extras','Festival popup, repeat discount, emergency bar']]],
+  ['Business',[['custs','👥','Customers','History, money owed and your notes'],['report','📊','Reports','Jobs, money, best services, busy days']]],
   ['Alerts & login',[['alerts','🔔','Alerts','Booking email and notifications'],['account','🔒','Login & password','Change username or password']]],
-  ['App',[['app','⚙','App settings','Theme, updates, server link']]]
+  ['App',[['laptop','💻','Open on laptop','Get the link for your computer'],['app','⚙','App settings','Theme, updates, server link']]]
 ];
 function moreView(){
   const site=String(S.settings.siteUrl||'').trim();
@@ -933,6 +1225,11 @@ function svcNote(){return '<div class="card"><p class="muted">Type the price in 
 function subView(){
   const s=ui.sub;
   const upBar=ui.up?'<div class="banner"><span>'+esc(ui.up)+'</span></div>':'';
+  if(s==='laptop') return laptopView();
+  if(s==='pay') return payView();
+  if(s==='custs') return custsView();
+  if(s==='cust') return custView();
+  if(s==='report') return reportView();
   if(s==='site'){
     const lg=String(S.settings.logoUrl||'');
     return upBar+'<div class="card"><b>Logo</b><p class="muted">Shown at the top of your site. A square picture works best.</p><div style="display:flex;align-items:center;gap:14px;margin-top:10px"><div class="logoPrev">'+(/^https:\/\//.test(lg)?'<img src="'+esc(lg)+'" alt="">':'⚡')+'</div><div class="row" style="margin:0"><button class="btn" data-a="logoUp">'+(lg?'Change':'Upload')+'</button>'+(lg?'<button class="btn bad" data-a="logoDel">Remove</button>':'')+'</div></div></div>'+
@@ -995,7 +1292,7 @@ function render(onlySpin){
   if(LOCKED){root.innerHTML=lockView();return;}
   if(!CR){root.innerHTML=loginView();return;}
   const sub=ui.sub, nNew=S.bookings.filter(b=>b.Status==='New').length;
-  const title=sub?((LISTS[sub]&&LISTS[sub].title)||{site:'Business & contact',look:'Look & style',alerts:'Alerts',account:'Login & password',app:'App settings',extras:'Offers & extras'}[sub]):TITLES[ui.tab];
+  const title=sub?((LISTS[sub]&&LISTS[sub].title)||{site:'Business & contact',look:'Look & style',alerts:'Alerts',account:'Login & password',app:'App settings',extras:'Offers & extras',laptop:'Open on laptop',pay:'Payment',custs:'Customers',cust:'Customer',report:'Reports'}[sub]):TITLES[ui.tab];
   const focus=document.activeElement&&document.activeElement.id;
   let body = sub?subView():({home:homeView,bookings:bookingsView,slots:slotsView,estimate:estimateView,more:moreView}[ui.tab])();
   if(!S.loaded&&!sub) body='<div class="empty">Loading...</div>';
@@ -1003,12 +1300,14 @@ function render(onlySpin){
   root.innerHTML='<header><h1>'+(sub?'<span data-a="back" style="cursor:pointer;padding:6px 14px 6px 0;font-size:1.3em">‹</span>':'')+esc(title)+'</h1><button class="btn" data-a="refresh">'+(S.busy?'<span class="spin">↻</span>':'↻')+'</button></header><main>'+body+'</main>'+
    '<nav class="tabs">'+tabs.map(t=>'<button class="'+(ui.tab===t[0]&&!sub?'on':'')+'" data-a="tab" data-t="'+t[0]+'"><i>'+t[1]+'</i>'+t[2]+(t[0]==='bookings'&&nNew?'<span class="dot">'+nNew+'</span>':'')+'</button>').join('')+'</nav>';
   if(ui.tab==='estimate'&&!sub) updEstTot();
+  if(ui.modal){root.insertAdjacentHTML('beforeend',modView());const m=$('modV');if(m){try{m.focus();m.select();}catch(e){}}}
+  else if(ui.focus){const f=ui.focus;ui.focus='';const el=document.querySelector('[data-i="'+f+'"]');if(el){try{el.focus();if(el.select&&el.type!=='tel')el.select();}catch(e){}}}
   if(focus==='srch'){const el=$('srch');if(el){el.focus();el.setSelectionRange(el.value.length,el.value.length);}}
 }
-function updEstTot(){const el=$('estTot');if(el)el.textContent='Total '+inr(estCalc().total);}
+function updEstTot(){const el=$('estTot');if(el)el.textContent='Total '+inr(estCalc().total);ui.est.items.forEach((i,n)=>{const a=$('ia'+n);if(a)a.textContent=itemLine(i);});}
 
 /* ---------- actions ---------- */
-function goSub(s){dirty=false;ui.sub=s;
+function goSub(s){dirty=false;ui.ret='';ui.ret2='';if(s==='custs')ui.cq='';ui.sub=s;
   if(LISTS[s]){ui.rows=(S[s]||[]).map(r=>LISTS[s].cols.map(c=>String(r[c[0]]==null?'':r[c[0]])));if(!ui.rows.length&&s!=='gallery'&&s!=='ba')ui.rows=[LISTS[s].cols.map(()=>'')];
     if(s==='services')ui.rows.forEach(r=>{if(!r[4])r[4]='Showing';});}
   if(s==='extras'){const st=S.settings;ui.ext={emergency:st.emergency==='on'?'on':'',emergencyText:String(st.emergencyText||''),popup:st.popup==='on'?'on':'',popupTitle:String(st.popupTitle||''),popupText:String(st.popupText||''),discountOn:st.discountOn==='on'?'on':'',discountCode:String(st.discountCode||''),discountText:String(st.discountText||'')};}
@@ -1018,11 +1317,12 @@ function goSub(s){dirty=false;ui.sub=s;
 function closeSub(force){
   if(!ui.sub) return;
   if(dirty&&!force&&!confirm('Discard your unsaved changes?')) return;
-  dirty=false; ui.sub=''; render(); scrollTo(0,0);
+  dirty=false; const rt=ui.ret||''; ui.ret=rt==='cust'?(ui.ret2||''):''; ui.ret2=''; ui.sub=rt; render(); scrollTo(0,0);
 }
 function exitApp(){const a=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.App; if(a&&a.exitApp) a.exitApp();}
 function backPress(){
   if(LOCKED||!CR){exitApp();return;}
+  if(ui.modal){A.modX();return;}
   if(ui.sub){closeSub();return;}
   if(ui.tab!=='home'){ui.tab='home';render();scrollTo(0,0);return;}
   if(Date.now()-lastBack<2000){exitApp();return;}
@@ -1055,7 +1355,7 @@ const A={
       refresh(true);
     }catch(e){toast(e.message,true);t.disabled=false;}
   },
-  estFor(t){const b=S.bookings.find(x=>x.ID===t.dataset.id);if(b){ui.est.name=b.Name;ui.est.phone=p10(b.Phone);ui.sub='';ui.tab='estimate';render();scrollTo(0,0);}},
+  estFor(t){const b=S.bookings.find(x=>x.ID===t.dataset.id);if(b){if(ui.est.id){ui.est.id='';ui.est.status='';}ui.est.bid=b.ID;ui.est.name=b.Name;ui.est.phone=p10(b.Phone);ui.sub='';ui.tab='estimate';render();scrollTo(0,0);}},
   estAdd(){ui.est.items.push({d:'',q:1,r:''});render();},
   estDel(t){ui.est.items.splice(Number(t.dataset.n),1);render();},
   estWa(){ext(waLink(ui.est.phone,estText()));},
@@ -1192,6 +1492,105 @@ const A={
     try{const r=await n.isAvailable({useFallback:true}); if(!r.isAvailable){toast('Set up a fingerprint or screen lock in phone settings first',true);return;}}catch(e){toast('Fingerprint is not available here',true);return;}
     if(await bioAsk()){ls.set('bio',true);toast('Fingerprint lock is on');render();} else toast('Could not verify. Lock not turned on.',true);
   },
+  pay(t){const b=S.bookings.find(x=>x.ID===t.dataset.id);if(!b)return;const r=ui.sub==='cust'?'cust':'',r2=r?ui.ret:'';
+    ui.pay={id:b.ID,amount:bAmt(b)||'',paid:bPaid(b)||'',est:''};goSub('pay');ui.ret=r;ui.ret2=r2;},
+  payEst(t){const e=(S.estimates||[]).find(x=>x.ID===t.dataset.id);if(!e)return;dirty=true;ui.pay.est=e.ID;ui.pay.amount=Number(e.Total)||0;render();},
+  payFull(){const a=Number(ui.pay.amount)||0;if(a<=0){toast('Type the job amount first',true);return;}dirty=true;ui.pay.paid=a;render();},
+  async paySave(t){
+    const P=ui.pay,a=Number(P.amount)||0,pd=Number(P.paid)||0,b=S.bookings.find(x=>x.ID===P.id);if(!b)return;
+    if(a<0||pd<0){toast('Amounts cannot be negative',true);return;}
+    if(a<=0&&pd>0){toast('Type the job amount first',true);return;}
+    if(pd>a){toast('Received is more than the job amount. Please check.',true);return;}
+    t.disabled=true;
+    try{
+      await api('setPay',{id:P.id,amount:a,paid:pd});b.Amount=a;b.Paid=pd;
+      if(P.est){try{await api('estimateOp',{id:P.est,status:'Accepted',bookingId:b.ID});const es=(S.estimates||[]).find(x=>x.ID===P.est);if(es){es.Status='Accepted';es.BookingID=b.ID;}}catch(x){}}
+      toast('Saved');closeSub(true);refresh(true);
+    }catch(x){toast(x.message,true);t.disabled=false;}
+  },
+  payRem(t){const b=S.bookings.find(x=>x.ID===t.dataset.id);if(b)ext(waLink(b.Phone,payMsg(b.Name,b.Service,b.Date?fmtDay(b.Date):'',bDue(b))));},
+  async billBk(t){
+    const b=S.bookings.find(x=>x.ID===t.dataset.id);if(!b)return;const a=bAmt(b);if(a<=0){toast('Set the job amount first',true);return;}
+    const es=(S.estimates||[]).filter(x=>x.BookingID===b.ID||p10(x.Phone)===p10(b.Phone)).find(x=>Math.abs((Number(x.Total)||0)-a)<0.01);
+    const items=es?estItems(es):[{d:b.Service||'Electrical work',q:1,r:a}];
+    await makeBill({title:'BILL',no:b.ID,name:b.Name,phone:p10(b.Phone),items,gst:es?Number(es.GST)||0:0,notes:es?String(es.Notes||''):'',paid:bPaid(b)},t);
+  },
+  async estPdf(t){
+    const e=ui.est,items=estOut(e);
+    if(!items.length){toast('Add an item first',true);return;}
+    await makeBill({title:'ESTIMATE',no:e.id||'EST',name:e.name,phone:p10(e.phone),items,gst:Number(e.gst)||0,notes:e.notes,paid:null},t);
+  },
+  async estSave(t){
+    const e=ui.est,items=estOut(e);
+    if(!items.some(i=>i.r>0)){toast('Add an item with a rate first',true);return;}
+    if(!String(e.name||'').trim()&&p10(e.phone).length!==10){toast('Type the customer name or a 10-digit mobile',true);return;}
+    t.disabled=true;
+    try{
+      const j=await api('saveEstimate',{est:{id:e.id||'',name:e.name,phone:e.phone,items,gst:e.gst,notes:e.notes,status:e.status||'Open',bookingId:e.bid||''}});
+      e.id=j.id;if(!S.estimates)S.estimates=[];
+      const row={ID:j.id,Created:today(),Name:e.name,Phone:p10(e.phone),Items:JSON.stringify(items),GST:Number(e.gst)||0,Notes:e.notes,Total:j.total,Status:e.status||'Open',BookingID:e.bid||''};
+      const k=S.estimates.findIndex(x=>x.ID===j.id);if(k>=0){row.Created=S.estimates[k].Created;S.estimates[k]=row;}else S.estimates.unshift(row);
+      toast('Saved. It is listed under Saved estimates below.');refresh(true);
+    }catch(x){toast(x.message,true);}
+    t.disabled=false;render();
+  },
+  estOpen(t){const e=(S.estimates||[]).find(x=>x.ID===t.dataset.id);if(!e)return;
+    ui.est={id:e.ID,name:String(e.Name||''),phone:p10(e.Phone),gst:Number(e.GST)||0,notes:String(e.Notes||''),status:e.Status||'Open',bid:String(e.BookingID||''),items:estItems(e).map(i=>{const o={d:i.d||'',q:i.q,r:i.r};if(i.dt&&Number(i.dv)>0){o.dt=i.dt;o.dv=Number(i.dv);}return o;})};
+    if(!ui.est.items.length)ui.est.items=[{d:'',q:1,r:''}];
+    dirty=false;ui.sub='';ui.tab='estimate';render();scrollTo(0,0);},
+  async estOp(t){
+    const e=(S.estimates||[]).find(x=>x.ID===t.dataset.id);if(!e)return;const op=t.dataset.op;
+    if(op==='delete'&&!confirm('Delete this saved estimate?'))return;
+    t.disabled=true;
+    try{
+      if(op==='delete'){await api('estimateOp',{id:e.ID,op:'delete'});S.estimates=S.estimates.filter(x=>x!==e);if(ui.est.id===e.ID)ui.est.id='';}
+      else{await api('estimateOp',{id:e.ID,status:t.dataset.s});e.Status=t.dataset.s;}
+      render();
+    }catch(x){toast(x.message,true);t.disabled=false;}
+  },
+  estUse(t){
+    const e=(S.estimates||[]).find(x=>x.ID===t.dataset.id);if(!e)return;
+    let b=e.BookingID?S.bookings.find(x=>x.ID===e.BookingID):null;
+    if(!b){
+      const ph=p10(e.Phone),c=S.bookings.filter(x=>p10(x.Phone)===ph&&x.Status!=='Cancelled');
+      if(!c.length){toast('No booking found for this mobile number. Use the Estimate button on the booking itself.',true);return;}
+      if(c.length===1)b=c[0];
+      else{const m=Math.min(9,c.length),n=parseInt(prompt('Which job is this for? Type the number:\n'+c.slice(0,m).map((x,i)=>(i+1)+') '+x.Service+' · '+bookingWhen(x)).join('\n'),'1'))||0;if(n<1||n>m)return;b=c[n-1];}
+    }
+    const r=ui.sub==='cust'?'cust':'',r2=r?ui.ret:'';
+    ui.pay={id:b.ID,amount:Number(e.Total)||0,paid:bPaid(b)||'',est:e.ID};goSub('pay');ui.ret=r;ui.ret2=r2;
+  },
+  custOpen(t){const p=t.dataset.p,c=custList().find(x=>x.phone===p),r=ui.sub==='custs'?'custs':'';
+    ui.cust={phone:p,notes:c?c.notes:'',name:c?c.name:''};goSub('cust');ui.ret=r;},
+  async custSave(t){const C=ui.cust;t.disabled=true;
+    try{await api('saveCustomer',{phone:C.phone,name:C.name,notes:C.notes});
+      if(!S.customers)S.customers=[];const k=S.customers.findIndex(x=>p10(x.Phone)===C.phone);
+      if(k>=0)S.customers[k].Notes=C.notes;else S.customers.push({Phone:C.phone,Name:C.name,Notes:C.notes});
+      dirty=false;toast('Saved');}
+    catch(x){toast(x.message,true);}
+    t.disabled=false;},
+  custWa(t){const c=custList().find(x=>x.phone===t.dataset.p);ext(waLink(t.dataset.p,'Hello '+(c&&c.name?c.name:'')+', this is '+(S.settings.businessName||'us')+'.'));},
+  custEst(t){const c=custList().find(x=>x.phone===t.dataset.p);ui.est={name:c?c.name:'',phone:t.dataset.p,gst:0,notes:'',items:[{d:'',q:1,r:''}]};dirty=false;ui.sub='';ui.tab='estimate';render();scrollTo(0,0);},
+  custRem(t){const c=custList().find(x=>x.phone===t.dataset.p);if(!c)return;
+    const L=c.bk.filter(b=>b.Status!=='Cancelled'&&bDue(b)>0),tot=L.reduce((a,b)=>a+bDue(b),0);
+    ext(waLink(c.phone,L.length===1?payMsg(c.name,L[0].Service,L[0].Date?fmtDay(L[0].Date):'',tot):'Hello '+c.name+', a gentle reminder from '+(S.settings.businessName||'us')+': '+inr(tot)+' is pending for your earlier jobs. Please clear it at your earliest convenience. Thank you.'));},
+  rpPick(t){ui.rp=t.dataset.k;render();},
+  disc(t){const n=Number(t.dataset.n),i=ui.est.items[n];if(!i)return;ui.modal={n,t:i.dt||'p',v:i.dt&&i.dv?String(i.dv):''};render();},
+  modT(t){ui.modal.t=t.dataset.t;render();},
+  modX(){const n=ui.modal?ui.modal.n:0;ui.modal=null;ui.focus='est.item.'+n+'.r';render();},
+  modNo(){const M=ui.modal,i=ui.est.items[M.n];if(i){delete i.dt;delete i.dv;}ui.modal=null;ui.focus='est.item.'+M.n+'.r';render();},
+  modOk(){
+    const M=ui.modal;if(!M)return;const i=ui.est.items[M.n];
+    if(!i){ui.modal=null;render();return;}
+    const c=modCalc(),v=Number(M.v)||0;
+    if(c.over){toast('Discount is too high',true);return;}
+    if(v>0){i.dt=M.t;i.dv=v;}else{delete i.dt;delete i.dv;}
+    ui.modal=null;
+    if(M.n===ui.est.items.length-1)ui.est.items.push({d:'',q:1,r:''});   // keep entering items, Tally style
+    ui.focus='est.item.'+(M.n+1)+'.d';render();
+  },
+  async lapCopy(){const l=laptopLink();try{await navigator.clipboard.writeText(l);toast('Link copied');}catch(e){toast('Could not copy',true);}},
+  lapWa(){const l=laptopLink();if(l)ext(waLink(S.settings.whatsapp||S.settings.phone||'','Admin panel link for laptop: '+l));},
   theme(t){ls.set('theme',t.dataset.t);setTheme();render();}
 };
 document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t)return;const f=A[t.dataset.a];if(f)f(t);});
@@ -1199,15 +1598,53 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t
 $('fileLogo').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';uploadLogo(f);});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.target.id==='lPass'||e.target.id==='lUser'||e.target.id==='lUrl'))doLogin();});
 document.addEventListener('input',e=>{const t=e.target;if(t&&t.type==='tel'){let d=String(t.value).replace(/\D/g,'');if(d.length>=12&&d.startsWith('91'))d=d.slice(2);else if(d.length===11&&d[0]==='0')d=d.slice(1);d=d.slice(0,10);if(t.value!==d)t.value=d;}},true);
+/* Tally-style keys: Enter = next field, Esc = back; Enter in a rate opens the discount popup */
+function fieldList(){return [].slice.call(document.querySelectorAll('main input,main select,main textarea')).filter(x=>x.type!=='hidden'&&x.type!=='file'&&x.type!=='checkbox'&&x.type!=='radio'&&!x.disabled&&x.id!=='srch'&&x.offsetParent!==null);}
+function goField(el,dir){
+  const L=fieldList(),i=L.indexOf(el),n=i+dir;
+  if(dir<0){if(i>0){L[n].focus();try{L[n].select();}catch(e){}}else el.blur();return;}
+  if(n<L.length){L[n].focus();try{L[n].select();}catch(e){}return;}
+  const main=document.querySelector('main'),bt=main&&[].slice.call(main.querySelectorAll('button.pri')).find(b=>el.compareDocumentPosition(b)&4);
+  if(bt)bt.focus();else el.blur();
+}
+document.addEventListener('keydown',e=>{
+  if(!CR||LOCKED||e.isComposing)return;
+  const k=e.key,t=e.target,tag=(t&&t.tagName)||'';
+  if(ui.modal){
+    if(k==='Escape'){e.preventDefault();A.modX();}
+    else if(k==='Enter'&&tag==='INPUT'){e.preventDefault();A.modOk();}
+    else if(tag==='INPUT'&&(k==='%'||k==='r'||k==='R'||k==='₹')){e.preventDefault();ui.modal.t=k==='%'?'p':'r';render();}
+    return;
+  }
+  const isField=/^(INPUT|SELECT)$/.test(tag)&&t.type!=='checkbox'&&t.type!=='radio'&&t.type!=='file'&&t.id!=='srch';
+  if(k==='Escape'){
+    if(ui.sub){e.preventDefault();closeSub();}
+    else if(isField&&ui.tab==='estimate'){e.preventDefault();goField(t,-1);}
+    return;
+  }
+  if(k!=='Enter'||!isField)return;
+  e.preventDefault();
+  const m=String(t.dataset.i||'').match(/^est\.item\.(\d+)\.([dqr])$/);
+  if(m&&!ui.sub&&ui.tab==='estimate'){
+    const n=Number(m[1]),items=ui.est.items;
+    if(m[2]==='r'&&Number(t.value)>0){A.disc({dataset:{n}});return;}
+    if(m[2]==='d'&&!t.value.trim()&&n===items.length-1&&n>0){items.pop();ui.focus='est.gst';render();return;}   // empty item = finished
+  }
+  goField(t,1);
+});
 document.addEventListener('input',e=>{
   if(ui.sub)dirty=true;
   const k=e.target.dataset&&e.target.dataset.i; if(!k)return;
   const v=e.target.value, p=k.split('.');
   if(k==='q'){ui.q=v;render();return;}
+  if(k==='cq'){ui.cq=v;dirty=false;render();return;}
   if(p[0]==='est'){ if(p[1]==='item')ui.est.items[Number(p[2])][p[3]]=v; else ui.est[p[1]]=v; updEstTot(); }
   else if(p[0]==='row'){ ui.rows[Number(p[1])][Number(p[2])]=v; }
   else if(p[0]==='look'){ ui.look[p[1]]=v; }
   else if(p[0]==='ext'){ ui.ext[p[1]]=v; }
+  else if(p[0]==='pay'){ ui.pay[p[1]]=v; updPayDue(); }
+  else if(p[0]==='mod'){ ui.modal[p[1]]=v; updModal(); }
+  else if(p[0]==='cust'){ ui.cust[p[1]]=v; }
 });
 
 /* ---------- start ---------- */
@@ -1225,7 +1662,7 @@ if(window.__APP){
   /* Running inside the Android app: replace this page with the admin app */
   var css=document.getElementById('adm-css').textContent, js=document.getElementById('adm-js').textContent;
   document.documentElement.className='';
-  document.documentElement.innerHTML='<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Electrician Admin</title><meta name="theme-color" content="#f5a800"><style>'+css+'</style></head><body>'+'<div id="root"></div> <div class="toast" id="toast"></div> <input type="file" id="fileGal" accept="image/*" multiple hidden> <input type="file" id="fileCam" accept="image/*" capture="environment" hidden> <input type="file" id="fileLogo" accept="image/*" hidden> <input type="file" id="fileOne" accept="image/*" hidden>'+'</body>';
+  document.documentElement.innerHTML='<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Electrician Admin</title><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#f5a800"><style>'+css+'</style></head><body>'+'<div id="root"></div> <div class="toast" id="toast"></div> <input type="file" id="fileGal" accept="image/*" multiple hidden> <input type="file" id="fileCam" accept="image/*" capture="environment" hidden> <input type="file" id="fileLogo" accept="image/*" hidden> <input type="file" id="fileOne" accept="image/*" hidden>'+'</body>';
   var s=document.createElement('script'); s.textContent=js; document.body.appendChild(s);
   return;
 }
