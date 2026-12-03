@@ -458,7 +458,34 @@ button.stat:active,.nudge:active{transform:scale(.98)}
 .mod{position:relative;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;width:100%;max-width:380px;box-shadow:0 10px 40px rgba(0,0,0,.4)}
 .seg{display:flex;gap:8px;margin:10px 0}.seg .btn{flex:1}
 .irow{display:flex;gap:8px}.irow .btn{padding:0 12px}
-@media(min-width:900px){header{padding-left:calc(50% - 366px);padding-right:calc(50% - 366px)}main{max-width:760px;margin:0 auto}nav.tabs{padding-left:calc(50% - 380px);padding-right:calc(50% - 380px)}.toast{bottom:90px}}
+/* ---------- laptop / desktop: sidebar + wide content ---------- */
+.cl{display:block}
+@media(min-width:900px){
+  body{font-size:15.5px}
+  nav.tabs{top:0;right:auto;width:224px;flex-direction:column;justify-content:flex-start;border-top:0;border-right:1px solid var(--line);padding:0 12px 12px;z-index:30;gap:4px}
+  nav.tabs::before{content:"\26A1  Electrician Admin";display:block;font-weight:800;font-size:1.05rem;padding:20px 12px 18px}
+  nav.tabs button{flex:none;display:flex;align-items:center;gap:12px;text-align:left;padding:12px 14px;border-radius:10px;font-size:.95rem;cursor:pointer}
+  nav.tabs button i{display:inline;font-size:1.2rem}
+  nav.tabs button:hover{background:var(--bg)}
+  nav.tabs button.on{background:var(--acc);color:var(--ink)}
+  .dot{position:static;margin-left:auto}
+  header{left:224px;padding:12px 32px}
+  main{margin-left:224px;padding:78px 32px 48px;display:grid;grid-template-columns:minmax(0,1120px);justify-content:center;align-content:start}
+  main.sub,main.t-estimate,main.t-slots{grid-template-columns:minmax(0,800px)}
+  .cl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:12px}
+  .cl .card{margin-bottom:0}
+  .grid2{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+  .stat{padding:18px}.stat b{font-size:2rem}
+  .pg{grid-template-columns:repeat(4,minmax(0,1fr))}
+  main.sub .pg{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px}
+  .menu .gt{grid-column:1/-1;margin-top:14px}
+  .menu button{margin-bottom:0}
+  .chips{flex-wrap:wrap}
+  .toast{left:calc(50% + 112px);bottom:28px}
+  .ph img{height:150px}
+}
+@media(min-width:1500px){.grid2{grid-template-columns:repeat(6,minmax(0,1fr))}.cl{grid-template-columns:repeat(3,minmax(0,1fr))}main{grid-template-columns:minmax(0,1320px)}}
 .mrow{display:flex;justify-content:space-between;gap:10px;font-size:.9rem;margin-top:8px}
 </script>
 <script type="text/plain" id="adm-js">
@@ -1028,7 +1055,11 @@ async function makeBill(d,btn){
   if(btn) btn.disabled=false;
 }
 
-function laptopLink(){const u=String(S.settings.siteUrl||'').trim().replace(/\/+$/,'');return /^https?:\/\//.test(u)?u+'/?admin':'';}
+function siteBase(){const u=String(S.settings.siteUrl||'').trim().replace(/\/+$/,'');if(/^https?:\/\//.test(u))return u;
+  const m=/^([^\/]+)\/(.+)$/.exec(REPO);if(!m)return '';return /\.github\.io$/i.test(m[2])?'https://'+m[2].toLowerCase():'https://'+m[1].toLowerCase()+'.github.io/'+m[2];}
+function laptopLink(){const u=siteBase();return u?u+'/?admin':'';}
+function laptopCard(){const l=laptopLink();
+  return '<div class="card"><b>💻 Admin on laptop / web</b>'+(l?'<p class="muted" style="word-break:break-all;margin:6px 0">'+esc(l)+'</p><div class="row"><button class="btn" data-a="lapCopy">Copy link</button><button class="btn wa" data-a="lapWa">Send on WhatsApp</button></div><p class="muted" style="margin-top:8px">Open it on any computer and sign in with the same username and password.</p>':'<p class="muted">Type your website link in Business &amp; contact to see the laptop link here.</p>')+'</div>';}
 function laptopView(){
   const l=laptopLink();
   return '<div class="card"><b>Use the admin panel on a laptop or computer</b><p class="muted">Open this link in any browser (Chrome, Edge, Firefox) and sign in with the same username and password as this app. It shows the same bookings, estimates and customers, live from your Google Sheet.</p>'+
@@ -1092,6 +1123,7 @@ function remMsg(b){
   const day=b.Date===td?'today':b.Date===tom?'tomorrow':fmtDay(b.Date);
   return 'Hello '+b.Name+', this is a reminder from '+biz+': your '+b.Service+' visit is '+day+' at '+b.Time+'. Please keep the place ready. Reply here if you need to change the time.';
 }
+const cl=h=>'<div class="cl">'+h+'</div>';
 function homeView(){
   const td=today(), B=S.bookings;
   const news=B.filter(b=>b.Status==='New');
@@ -1102,7 +1134,7 @@ function homeView(){
   const od=overdueList(), set=S.settings||{}, pendRv=(S.reviews||[]).filter(r=>r.Status==='Pending');
   let h='';
   if(S.isDefault) h+=nudge('Default password in use. Tap to change it.','data-g="account"',true);
-  h+=updBar()+staleBar()+siteCard();
+  h+=updBar()+staleBar();
   h+='<div class="grid2">'+
      statBtn(news.length,'New enquiries','goBook','data-f="New"',true)+
      statBtn(todays.length,'Jobs today','goBook','data-f="Today"')+
@@ -1112,6 +1144,7 @@ function homeView(){
      statBtn(pendRv.length||(S.reviews||[]).length,pendRv.length?'Reviews to approve':'Customer reviews','go','data-g="reviews"',!!pendRv.length)+'</div>';
   // things that need you
   let todo='';
+  if(set.closed==='on') todo+=nudge('Your website is OFFLINE. Tap to bring it back online.','data-g="more"',true);
   if(pendRv.length) todo+=nudge(pendRv.length+' new customer review'+(pendRv.length>1?'s':'')+'. Tap to approve (otherwise removed from site after 1 hour).','data-g="reviews"',true);
   if(od.length) todo+=nudge(od.length+' past job'+(od.length>1?'s are':' is')+' still "Confirmed". Tap to mark done.','data-f="Overdue"');
   if(!openSlots) todo+=nudge('No open slots in the next 7 days. Tap to add slots.','data-g="slots"');
@@ -1122,14 +1155,14 @@ function homeView(){
   {const dl=dueList();if(dl.length)todo+=nudge(inr(dl.reduce((a,b)=>a+bDue(b),0))+' pending from '+dl.length+' job'+(dl.length>1?'s':'')+'. Tap to see who owes you.','data-f="Unpaid"');}
   if(todo) h+='<h2>Needs your attention</h2>'+todo;
   if(news.length){
-    h+='<h2>Waiting for your reply ('+news.length+')</h2>'+news.slice(0,3).map(bookingCard).join('')+
+    h+='<h2>Waiting for your reply ('+news.length+')</h2>'+cl(news.slice(0,3).map(bookingCard).join(''))+
        (news.length>3?'<button class="seeall" data-a="goBook" data-f="New">See all '+news.length+' ›</button>':'');
   }
   const tomD=ymd(new Date(Date.now()+864e5)), tomJobs=B.filter(b=>b.Date===tomD&&b.Status==='Confirmed');
-  if(tomJobs.length) h+='<h2>Tomorrow ('+tomJobs.length+'): remind customers</h2>'+tomJobs.map(b=>'<div class="card"><div class="top"><b>'+esc(b.Name)+'</b><span class="muted">'+esc(b.Time)+'</span></div><div class="muted">'+esc(b.Service)+'</div><div class="row"><button class="btn wa" data-a="remind" data-id="'+esc(b.ID)+'">⏰ Send reminder</button><a class="btn" href="tel:'+p10(b.Phone)+'">📞 Call</a></div></div>').join('');
+  if(tomJobs.length) h+='<h2>Tomorrow ('+tomJobs.length+'): remind customers</h2>'+cl(tomJobs.map(b=>'<div class="card"><div class="top"><b>'+esc(b.Name)+'</b><span class="muted">'+esc(b.Time)+'</span></div><div class="muted">'+esc(b.Service)+'</div><div class="row"><button class="btn wa" data-a="remind" data-id="'+esc(b.ID)+'">⏰ Send reminder</button><a class="btn" href="tel:'+p10(b.Phone)+'">📞 Call</a></div></div>').join(''));
   const todayRest=todays.filter(b=>b.Status!=='New');
-  h+='<h2>Today</h2>'+(todayRest.length?todayRest.map(bookingCard).join(''):'<div class="card empty">'+(todays.length?'Only new enquiries today (above)':'No jobs today')+'</div>');
-  h+='<h2>Coming up</h2>'+(upcoming.length?upcoming.map(bookingCard).join(''):'<div class="card empty">Nothing confirmed ahead</div>');
+  h+='<h2>Today</h2>'+(todayRest.length?cl(todayRest.map(bookingCard).join('')):'<div class="card empty">'+(todays.length?'Only new enquiries today (above)':'No jobs today')+'</div>');
+  h+='<h2>Coming up</h2>'+(upcoming.length?cl(upcoming.map(bookingCard).join('')):'<div class="card empty">Nothing confirmed ahead</div>');
   h+=homeReport();
   h+=visitCard();
   h+='<div class="row"><button class="btn pri" data-a="tab" data-t="slots">+ Add slots</button><button class="btn" data-a="tab" data-t="estimate">New estimate</button><button class="btn" data-a="go" data-g="gallery">+ Photos</button><button class="btn" data-a="go" data-g="reviews">Ask for review</button><button class="btn" data-a="go" data-g="custs">Customers</button></div>';
@@ -1144,7 +1177,7 @@ function bookingsView(){
   const nOver=overdueList().length, nDue=dueList().length, nToday=S.bookings.filter(b=>b.Date===td&&(b.Status==='Confirmed'||b.Status==='New')).length;
   return '<input id="srch" placeholder="Search name, phone, service" value="'+esc(ui.q)+'" data-i="q" style="margin-bottom:10px">'+
   staleBar()+'<div class="chips">'+['New','Today','Confirmed'].concat(nOver||f==='Overdue'?['Overdue']:[],nDue||f==='Unpaid'?['Unpaid']:[],['Done','Cancelled','All']).map(s=>'<button class="chip'+(f===s?' on':'')+'" data-a="filter" data-f="'+s+'">'+s+(s==='Today'?' '+nToday:s==='Overdue'?' '+nOver:s==='Unpaid'?' '+nDue:s!=='All'?' '+cnt(s):'')+'</button>').join('')+'</div>'+
-  (list.length?list.map(bookingCard).join(''):'<div class="card empty">Nothing here</div>');
+  (list.length?cl(list.map(bookingCard).join('')):'<div class="card empty">Nothing here</div>');
 }
 function slotsView(){
   const td=today(), tom=ymd(new Date(Date.now()+864e5));
@@ -1194,7 +1227,7 @@ const MENU=[
 ];
 function moreView(){
   const site=String(S.settings.siteUrl||'').trim();
-  return updBar()+siteCard()+
+  return updBar()+siteCard()+laptopCard()+
    (/^https?:\/\//.test(site)?'<button class="btn full" data-a="openSite">🌐 Open my website</button>':'')+
    '<div class="menu">'+MENU.map(g=>'<div class="gt">'+g[0]+'</div>'+g[1].map(x=>'<button data-a="sub" data-s="'+x[0]+'"><span><b>'+x[1]+' '+x[2]+'</b><small>'+x[3]+'</small></span><span>›</span></button>').join('')).join('')+'</div>'+
    '<button class="btn bad full" style="margin-top:8px" data-a="logout">Sign out</button><p class="muted" style="text-align:center;margin-top:14px">'+(BUILD?'Build '+BUILD:'Dev build')+'</p>';
@@ -1216,9 +1249,9 @@ function reviewsView(){
   return reviewCard()+(pend?'<div class="warnbox" style="background:#fef3c7;color:#92400e">'+pend+' review'+(pend>1?'s need':' needs')+' your approval. Until you approve, a review stays on the site for only 1 hour.</div>':'')+
    '<div class="row" style="margin:0 0 10px"><button class="btn" data-a="revAdd">+ Add a review myself</button></div>'+
    (L.length?L.map(x=>{const r=x.r,st=revStatus(r),n=x.i;
-     return '<div class="card"><div class="top"><b>'+esc(r.Name)+'</b><span class="pill st-'+(st==='Showing'||st==='Live'?'Confirmed':st==='Pending'?'New':'Cancelled')+'">'+(st==='Showing'?'On your site':st==='Live'?'Live · '+revLeft(r):st==='Pending'?'Off site, not approved':st)+'</span></div>'+
+     return '<div class="card"><div class="top"><b>'+esc(r.Name)+'</b><span class="pill st-'+(st==='Showing'||st==='Live'?'Confirmed':st==='Pending'?'New':'Cancelled')+'">'+(st==='Showing'?'On your site':st==='Live'?'Live · '+revLeft(r):st==='Pending'?'Off site, not approved':'Rejected / hidden')+'</span></div>'+
       '<div style="color:var(--acc)">'+'★'.repeat(Math.min(5,Number(r.Rating)||5))+'</div><div class="muted" style="margin-top:4px">'+esc(r.Text)+'</div><div class="row">'+
-      (st!=='Showing'?'<button class="btn pri" data-a="revSet" data-op="status" data-s="Showing" data-n="'+n+'">'+(st==='Live'?'Approve & keep':st==='Pending'?'Approve & show':'Show on site')+'</button>':'<button class="btn" data-a="revSet" data-op="status" data-s="Hidden" data-n="'+n+'">Hide</button>')+
+      (st!=='Showing'?'<button class="btn pri" data-a="revSet" data-op="status" data-s="Showing" data-n="'+n+'">'+(st==='Live'?'Approve & keep':st==='Pending'?'Approve & show':'Show on site')+'</button>'+(st==='Live'||st==='Pending'?'<button class="btn" data-a="revSet" data-op="status" data-s="Hidden" data-n="'+n+'">✖ Reject</button>':''):'<button class="btn" data-a="revSet" data-op="status" data-s="Hidden" data-n="'+n+'">Hide</button>')+
       '<button class="btn bad" data-a="revSet" data-op="delete" data-n="'+n+'">Delete</button></div></div>';}).join(''):'<div class="card empty">No reviews yet.</div>');
 }
 function svcNote(){return '<div class="card"><p class="muted">Type the price in the third box (for example <b>From Rs 150</b>). Set the last box to <b>Hidden</b> to take a service off your website without deleting it. Tap Save when done.</p></div>';}
@@ -1297,7 +1330,7 @@ function render(onlySpin){
   let body = sub?subView():({home:homeView,bookings:bookingsView,slots:slotsView,estimate:estimateView,more:moreView}[ui.tab])();
   if(!S.loaded&&!sub) body='<div class="empty">Loading...</div>';
   const tabs=[['home','🏠','Home'],['bookings','📋','Bookings'],['slots','📅','Slots'],['estimate','🧾','Estimate'],['more','☰','More']];
-  root.innerHTML='<header><h1>'+(sub?'<span data-a="back" style="cursor:pointer;padding:6px 14px 6px 0;font-size:1.3em">‹</span>':'')+esc(title)+'</h1><button class="btn" data-a="refresh">'+(S.busy?'<span class="spin">↻</span>':'↻')+'</button></header><main>'+body+'</main>'+
+  root.innerHTML='<header><h1>'+(sub?'<span data-a="back" style="cursor:pointer;padding:6px 14px 6px 0;font-size:1.3em">‹</span>':'')+esc(title)+'</h1><span style="display:flex;gap:8px"><button class="btn" data-a="themeQuick" aria-label="Switch light or dark" title="Light / dark">'+(document.documentElement.getAttribute('data-theme')==='dark'?'☀️':'🌙')+'</button><button class="btn" data-a="refresh">'+(S.busy?'<span class="spin">↻</span>':'↻')+'</button></span></header><main class="'+(sub?'sub':'t-'+ui.tab)+'">'+body+'</main>'+
    '<nav class="tabs">'+tabs.map(t=>'<button class="'+(ui.tab===t[0]&&!sub?'on':'')+'" data-a="tab" data-t="'+t[0]+'"><i>'+t[1]+'</i>'+t[2]+(t[0]==='bookings'&&nNew?'<span class="dot">'+nNew+'</span>':'')+'</button>').join('')+'</nav>';
   if(ui.tab==='estimate'&&!sub) updEstTot();
   if(ui.modal){root.insertAdjacentHTML('beforeend',modView());const m=$('modV');if(m){try{m.focus();m.select();}catch(e){}}}
@@ -1407,7 +1440,7 @@ const A={
     if(op==='delete'&&!confirm('Delete this review for good?')) return;
     t.disabled=true;
     try{await api('setReview',{op,status:t.dataset.s,row:r._row,name:r.Name,text:r.Text});
-      toast(op==='delete'?'Deleted':t.dataset.s==='Showing'?'Approved. It stays on your site':'Hidden from your site'); await refresh(true);}
+      toast(op==='delete'?'Deleted':t.dataset.s==='Showing'?'Approved. It stays on your site':'Rejected. Removed from your site'); await refresh(true);}
     catch(e){toast(e.message,true);await refresh(true);}
   },
   async siteToggle(){
@@ -1591,7 +1624,8 @@ const A={
   },
   async lapCopy(){const l=laptopLink();try{await navigator.clipboard.writeText(l);toast('Link copied');}catch(e){toast('Could not copy',true);}},
   lapWa(){const l=laptopLink();if(l)ext(waLink(S.settings.whatsapp||S.settings.phone||'','Admin panel link for laptop: '+l));},
-  theme(t){ls.set('theme',t.dataset.t);setTheme();render();}
+  theme(t){ls.set('theme',t.dataset.t);setTheme();render();},
+  themeQuick(){ls.set('theme',document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark');setTheme();render();}
 };
 document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t)return;const f=A[t.dataset.a];if(f)f(t);});
 ['fileGal','fileCam'].forEach(id=>$(id).addEventListener('change',e=>{const f=[...e.target.files];e.target.value='';uploadPhotos(f);}));
