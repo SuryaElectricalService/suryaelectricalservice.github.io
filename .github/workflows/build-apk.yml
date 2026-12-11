@@ -125,12 +125,29 @@ jobs:
             echo "::error::The signing key changed since the last release. An APK signed with a different key cannot update the installed app. Restore the original app/debug.keystore."
             exit 1
           fi
+          # Tell Gradle explicitly to sign with this keystore (copying it to ~/.android alone was NOT enough:
+          # Gradle made a new random key every build, which is why updates said "package conflicts").
+          cp app/debug.keystore android/app/debug.keystore
+          sed -i '0,/^android {/s//android {\n    signingConfigs {\n        debug {\n            storeFile file("debug.keystore")\n            storePassword "android"\n            keyAlias "androiddebugkey"\n            keyPassword "android"\n        }\n    }/' android/app/build.gradle
+          grep -q 'storeFile file("debug.keystore")' android/app/build.gradle || { echo "::error::Could not set the signing key in build.gradle"; exit 1; }
 
       - name: Build APK
         working-directory: android
         run: |
           chmod +x gradlew
           ./gradlew assembleDebug --no-daemon
+
+      - name: Check the built APK really carries your signing key
+        run: |
+          APK=android/app/build/outputs/apk/debug/app-debug.apk
+          GOT=$(keytool -printcert -jarfile "$APK" | grep 'SHA256:' | head -1 | sed 's/.*SHA256: *//')
+          WANT=$(cat signing-key.txt)
+          echo "APK is signed with: $GOT"
+          echo "Your key is:        $WANT"
+          if [ "$GOT" != "$WANT" ]; then
+            echo "::error::The APK was NOT signed with app/debug.keystore, so it could not update the installed app. Release stopped."
+            exit 1
+          fi
 
       - name: Publish release
         env:
